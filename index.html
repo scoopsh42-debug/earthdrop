@@ -1296,11 +1296,13 @@ function avatarSrc(a) {
 function avatarHTML(p, cls = '') {
   const src = avatarSrc(p.avatar);
   const letter = esc(String(p.name || '?').trim().charAt(0).toUpperCase() || '?');
-  const pic = p.avatar && p.avatar.kind === 'pic' && src ? ' pic' : '';
+  const a = cleanAvatar(p.avatar), pic = a && a.kind === 'pic' && src ? ' pic' : '';
   return `<span class="av ${cls}${pic}" style="--c:${safeColor(p.color)}"><b>${letter}</b>${src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
 }
 const publicMe = () => ({ id: myId, name: me.name, avatar: me.avatar, color: me.color });
 const saveMe = () => store.set('profile', me);
+// a profile saved with an old drawn avatar gets a current picture
+if (me && me.avatar && me.avatar.kind === 'dice') { me.avatar = firstPic(); saveMe(); }
 
 // ================= screens & background map =================
 let current = 'login';
