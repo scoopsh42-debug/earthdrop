@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="leaflet-1.9.4.min.css">
 <style>
 :root{--bg:#0d1117;--panel:#151b24;--panel2:#0f141b;--line:#2b3542;--ink:#eef2f5;--mute:#9aa7b4;--accent:#ff5a3c;--btn:#263142;--btnh:#314057;--ghost:rgba(13,17,23,.6);--ghosth:#1c2430;--field:#0b0f15;--card:rgba(17,22,30,.94);--shadow:0 20px 60px rgba(0,0,0,.45);--lead:#c9d2db;--msg:#ffb4a6;--link:#8cb8ff;--shade1:rgba(13,17,23,.25);--shade2:rgba(13,17,23,.9);--chipbg:rgba(17,22,30,.92);--ico:#2c1611;--modeh:#151c26;--modesel:#21140f;--hud:rgba(13,17,23,.9);--warm:#ffd2c8;--focus:#fff;--modalbg:rgba(5,8,12,.72);--track:#0b0f15;color-scheme:dark}
 html[data-theme=light]{--bg:#eef1f5;--panel:#fff;--panel2:#f3f5f8;--line:#d3dae3;--ink:#141a22;--mute:#5a6673;--btn:#e2e7ee;--btnh:#d4dbe5;--ghost:rgba(255,255,255,.8);--ghosth:#fff;--field:#fff;--card:rgba(255,255,255,.95);--shadow:0 14px 40px rgba(20,30,45,.16);--lead:#3a4551;--msg:#c0392b;--link:#1a5fd0;--shade1:rgba(238,241,245,.1);--shade2:rgba(238,241,245,.85);--chipbg:rgba(255,255,255,.94);--ico:#ffe4dc;--modeh:#e9eef4;--modesel:#fff0ea;--hud:rgba(255,255,255,.93);--warm:#b23c1c;--focus:#141a22;--modalbg:rgba(20,26,34,.45);--track:#dde3ea;color-scheme:light}
@@ -496,8 +496,8 @@ select:disabled{opacity:.75}
 
 <div id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<!-- served from this site, not a CDN: some countries block or slow down the big CDNs -->
+<script src="leaflet-1.9.4.min.js"></script>
 <script>
 // Real places from OpenStreetMap (© OpenStreetMap contributors, ODbL), sampled once for the themed modes.
 // Each entry: "lat,lng[,name]" separated by "|".
@@ -582,6 +582,7 @@ const STR = {
   'net.noCode': ['Could not create a party code. Try again.', 'Não foi possível criar um código de sala. Tenta outra vez.', 'No se pudo crear un código de sala. Inténtalo de nuevo.', 'Не удалось создать код комнаты. Попробуй ещё раз.', '无法生成房间代码。请重试。'],
   'net.noParty': ['Could not reach that party. Check the code and try again.', 'Não foi possível chegar a essa sala. Verifica o código e tenta outra vez.', 'No se pudo llegar a esa sala. Revisa el código y vuelve a intentarlo.', 'Не удалось подключиться к этой комнате. Проверь код и попробуй ещё раз.', '无法连接到该房间。请检查代码后重试。'],
   'net.notFound': ['No party found with code {code}.', 'Não há nenhuma sala com o código {code}.', 'No hay ninguna sala con el código {code}.', 'Комната с кодом {code} не найдена.', '没有找到代码为 {code} 的房间。'],
+  'net.p2pFail': ['Found the party, but your two networks could not connect directly. Try another network (for example Wi-Fi instead of mobile data), or a VPN.', 'A sala foi encontrada, mas as vossas redes não conseguiram ligar-se diretamente. Experimenta outra rede (por exemplo Wi-Fi em vez de dados móveis) ou uma VPN.', 'Se encontró la sala, pero vuestras redes no pudieron conectarse directamente. Prueba otra red (por ejemplo Wi-Fi en lugar de datos móviles) o una VPN.', 'Комната найдена, но ваши сети не смогли соединиться напрямую. Попробуй другую сеть (например, Wi-Fi вместо мобильного интернета) или VPN.', '找到了房间，但你们的网络无法直接连接。请换一个网络（例如用 Wi-Fi 代替移动数据）或使用 VPN。'],
   'net.closedConn': ['The party closed the connection.', 'A sala fechou a ligação.', 'La sala cerró la conexión.', 'Комната закрыла соединение.', '房间断开了连接。'],
   'net.hostClosed': ['The party was closed by the host.', 'O anfitrião fechou a sala.', 'El anfitrión cerró la sala.', 'Хозяин закрыл комнату.', '房主关闭了房间。'],
   'net.rejGame': ['That party is in the middle of a game. Ask the host to let you in after this one.', 'Essa sala está a meio de um jogo. Pede ao anfitrião para te deixar entrar depois deste.', 'Esa sala está en mitad de una partida. Pide al anfitrión que te deje entrar después de esta.', 'В этой комнате идёт игра. Попроси хозяина впустить тебя после неё.', '该房间正在游戏中。请让房主在这一局结束后让你加入。'],
@@ -1558,68 +1559,286 @@ $('joinForm').onsubmit = async e => {
 };
 $('soloBtn').onclick = startSolo;
 
-// ================= networking (PeerJS: the host's browser runs the party) =================
+// ================= networking: the host's browser runs the party =================
+// Players find each other through public MQTT message servers, then talk directly (WebRTC data channel).
+// Nothing here goes through Cloudflare, which some countries (Russia) block or slow down, and any one
+// working message server is enough. Signals are encrypted with a key made from the party code, and the
+// topic name is a hash of it, so only people who know the code can read them.
+const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const ICE_SERVERS = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: 'stun:stun.nextcloud.com:443' }, { urls: 'stun:stun.sipnet.ru:3478' }];
+const netErr = (type, msg) => Object.assign(new Error(msg || type), { type });
+
+// A small MQTT 3.1.1 client over WebSocket: connect, subscribe and publish at QoS 0, reconnects by itself.
+function mqttClient(url, topics, onMsg, onReady) {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const c = { url, ready: false, closed: false, ws: null };
+  let buf = new Uint8Array(0), pid = 0, ping = null, wait = 1000;
+  const varLen = n => { const b = []; do { let x = n % 128; n = Math.floor(n / 128); if (n) x |= 128; b.push(x); } while (n); return b; };
+  const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  function pkt(type, parts) {
+    let n = 0; for (const p of parts) n += p.length;
+    const head = [type, ...varLen(n)], out = new Uint8Array(head.length + n);
+    out.set(head); let o = head.length;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+  const raw = b => { try { if (c.ws && c.ws.readyState === 1) c.ws.send(b); } catch {} };
+  function open() {
+    if (c.closed) return;
+    let ws;
+    try { ws = new WebSocket(url, 'mqtt'); } catch { return retry(); }
+    c.ws = ws; ws.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
+    ws.onopen = () => raw(pkt(0x10, [str('MQTT'), [4, 2, 0, 60], str('ed' + uid() + uid())]));
+    ws.onmessage = e => read(new Uint8Array(e.data));
+    ws.onclose = () => { if (c.ws !== ws) return; c.ready = false; clearInterval(ping); retry(); };
+    ws.onerror = () => {};
+  }
+  function retry() { if (c.closed) return; setTimeout(open, wait); wait = Math.min(wait * 2, 15000); }
+  function read(chunk) {
+    const nb = new Uint8Array(buf.length + chunk.length); nb.set(buf); nb.set(chunk, buf.length); buf = nb;
+    for (;;) {
+      let i = 1, len = 0, mul = 1, b;
+      do { if (i >= buf.length) return; b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while (b & 128);
+      if (buf.length < i + len) return;
+      const head = buf[0], body = buf.subarray(i, i + len);
+      buf = buf.slice(i + len);
+      const type = head >> 4;
+      if (type === 2) { // CONNACK
+        if (body[1] !== 0) { c.ws.close(); return; }
+        c.ready = true; wait = 1000;
+        for (const tp of topics) raw(pkt(0x82, [[0, (pid = pid % 65535 + 1)], str(tp), [0]]));
+        clearInterval(ping); ping = setInterval(() => raw(new Uint8Array([0xc0, 0])), 40000);
+        onReady(c);
+      } else if (type === 3) { // PUBLISH
+        const tl = (body[0] << 8) | body[1], qos = (head >> 1) & 3;
+        const topic = dec.decode(body.subarray(2, 2 + tl));
+        try { onMsg(topic, body.slice(2 + tl + (qos ? 2 : 0))); } catch (e) { console.error(e); }
+      }
+    }
+  }
+  c.publish = (topic, payload) => raw(pkt(0x30, [str(topic), payload]));
+  c.close = () => { c.closed = true; c.ready = false; clearInterval(ping); raw(new Uint8Array([0xe0, 0])); try { c.ws && c.ws.close(); } catch {} };
+  open();
+  return c;
+}
+
+// One player's place in a party: the message servers for finding each other, and a direct link to each other player.
+// Links act like PeerJS connections: .peer, .open, .send(obj), .on('open' | 'data' | 'close', fn).
+async function openNode(code, isHost) {
+  const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+  const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  const base = 'earthdrop/v2/' + hex((await sha('earthdrop-room:' + code)).slice(0, 12));
+  const key = await crypto.subtle.importKey('raw', await sha('earthdrop-key:' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const id = (isHost ? 'h-' : 'p-') + uid() + uid();
+  const inbox = isHost ? base + '/host' : base + '/p/' + id;
+  const node = { id, links: new Map(), onConnection: null, destroyed: false, clients: [], seen: new Set(), queue: [], answers: new Map() };
+  let readyRes;
+  node.ready = new Promise(r => { readyRes = r; });
+
+  async function send(to, obj) {
+    obj.from = id; obj.mid = uid() + uid();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+    const payload = new Uint8Array(12 + ct.length); payload.set(iv); payload.set(ct, 12);
+    const topic = to === 'host' ? base + '/host' : base + '/p/' + to;
+    const live = node.clients.filter(c => c.ready);
+    if (!live.length) node.queue.push([topic, payload]);
+    for (const c of live) c.publish(topic, payload);
+  }
+  async function receive(topic, payload) {
+    if (node.destroyed || payload.length < 13) return;
+    let obj;
+    try { obj = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: payload.slice(0, 12) }, key, payload.slice(12)))); }
+    catch { return; } // not for us
+    if (!obj || typeof obj.from !== 'string' || node.seen.has(obj.mid)) return;
+    node.seen.add(obj.mid);
+    if (obj.k === 'offer' && isHost) hostOffer(obj);
+    else if (obj.k === 'answer' && !isHost && node.onAnswer) node.onAnswer(obj);
+  }
+  const onReady = c => {
+    for (const [topic, payload] of node.queue.splice(0)) c.publish(topic, payload);
+    readyRes();
+  };
+  node.clients = BROKERS.map(u => mqttClient(u, [inbox], receive, onReady));
+
+  // the full offer or answer, with the network addresses found in up to 2.5 seconds
+  const gathered = pc => new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const tm = setTimeout(res, 2500);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(tm); res(); } });
+  });
+
+  function makeLink(peerId, pc) {
+    const L = { peer: peerId, open: false, closed: false, pc, dc: null };
+    const hs = { open: [], data: [], close: [], error: [] }, parts = new Map();
+    L.on = (ev, f) => { (hs[ev] || []).push(f); return L; };
+    const emit = (ev, x) => { for (const f of hs[ev]) try { f(x); } catch (e) { console.error(e); } };
+    const CHUNK = 16000; // big messages are cut up: some browsers only take 64 KB at once
+    L.send = obj => {
+      if (!L.open || L.dc.readyState !== 'open') return;
+      try {
+        const s = JSON.stringify(obj);
+        if (s.length <= CHUNK) return L.dc.send(s);
+        const cid = uid(), n = Math.ceil(s.length / CHUNK);
+        for (let i = 0; i < n; i++) L.dc.send(JSON.stringify({ __c: cid, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) }));
+      } catch (e) { console.warn('send failed', e); }
+    };
+    L.close = () => {
+      if (L.closed) return;
+      L.closed = true; L.open = false;
+      try { L.dc && L.dc.close(); } catch {}
+      try { pc.close(); } catch {}
+      if (node.links.get(L.peer) === L) node.links.delete(L.peer);
+      emit('close');
+    };
+    L.attach = dc => {
+      L.dc = dc;
+      dc.onopen = () => { L.open = true; emit('open'); };
+      dc.onclose = () => L.close();
+      dc.onmessage = e => {
+        let m; try { m = JSON.parse(e.data); } catch { return; }
+        if (m && m.__c) {
+          const p = parts.get(m.__c) || []; p[m.i] = m.d; parts.set(m.__c, p);
+          if (p.filter(x => x !== undefined).length < m.n) return;
+          parts.delete(m.__c);
+          try { m = JSON.parse(p.join('')); } catch { return; }
+        }
+        emit('data', m);
+      };
+    };
+    let lost = null;
+    pc.onconnectionstatechange = () => {
+      const s = pc.connectionState;
+      clearTimeout(lost);
+      if (s === 'failed' || s === 'closed') L.close();
+      else if (s === 'disconnected') lost = setTimeout(() => { if (pc.connectionState !== 'connected') L.close(); }, 10000);
+    };
+    return L;
+  }
+
+  // host: someone sent an offer to join
+  async function hostOffer(m) {
+    const done = node.answers.get(m.from);
+    if (done && done.oid === m.oid) { if (done.sdp) send(m.from, { k: 'answer', oid: m.oid, sdp: done.sdp }); return; } // they did not get the answer, send it again
+    const old = node.links.get(m.from);
+    if (old) old.close();
+    const entry = { oid: m.oid, sdp: null };
+    node.answers.set(m.from, entry);
+    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    const link = makeLink(m.from, pc);
+    node.links.set(m.from, link);
+    pc.ondatachannel = e => link.attach(e.channel);
+    try {
+      await pc.setRemoteDescription(m.sdp);
+      await pc.setLocalDescription(await pc.createAnswer());
+      await gathered(pc);
+      entry.sdp = pc.localDescription.toJSON();
+      if (node.destroyed || link.closed) return;
+      if (node.onConnection) node.onConnection(link);
+      send(m.from, { k: 'answer', oid: m.oid, sdp: entry.sdp });
+    } catch (e) { link.close(); }
+  }
+
+  // player: reach the host; resolves with the link once it is open
+  node.connect = () => new Promise(async (res, rej) => {
+    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    const link = makeLink('host', pc);
+    link.attach(pc.createDataChannel('earthdrop', { ordered: true }));
+    const oid = uid();
+    let answered = false, finished = false, resend = null, tm = null;
+    const end = err => {
+      if (finished) return; finished = true;
+      clearInterval(resend); clearTimeout(tm); node.onAnswer = null;
+      if (err) { link.close(); rej(err); } else res(link);
+    };
+    link.on('open', () => end());
+    link.on('close', () => end(netErr(answered ? 'p2p' : 'closed')));
+    try {
+      await pc.setLocalDescription(await pc.createOffer());
+      await gathered(pc);
+    } catch { return end(netErr('p2p')); }
+    const offer = { k: 'offer', oid, sdp: pc.localDescription.toJSON() };
+    node.onAnswer = async m => {
+      if (answered || m.oid !== oid) return;
+      answered = true;
+      clearInterval(resend);
+      link.peer = m.from;
+      try { await pc.setRemoteDescription(m.sdp); } catch { return end(netErr('p2p')); }
+      clearTimeout(tm);
+      tm = setTimeout(() => end(netErr('p2p')), 20000); // found the host, but no direct way between the two networks
+    };
+    send('host', { ...offer });
+    resend = setInterval(() => send('host', { ...offer }), 3000); // a message server may have joined late or dropped it
+    tm = setTimeout(() => end(netErr('not-found')), 11000);
+  });
+
+  node.destroy = () => {
+    if (node.destroyed) return;
+    node.destroyed = true;
+    for (const c of node.clients) c.close();
+    for (const l of [...node.links.values()]) l.close();
+  };
+  node.closeSignals = () => { for (const c of node.clients) c.close(); }; // a player needs them only to join
+
+  // wait for at least one message server
+  const ok = await Promise.race([node.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 9000))]);
+  if (!ok) { node.destroy(); throw netErr('unreach'); }
+  return node;
+}
+
 let Net = freshNet(), P = null;
 function freshNet() { return { peer: null, host: false, solo: false, conns: new Map(), hostConn: null, joining: false, leaving: false }; }
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
-const peerIdFor = code => 'earthdrop-party-' + code;
-function needPeer() { if (!window.Peer) throw new Error(t('net.noPeer')); }
-function openPeer(id) {
-  return new Promise((res, rej) => {
-    const peer = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
-    const tm = setTimeout(() => { peer.destroy(); rej(new Error(t('net.noAnswer'))); }, 15000);
-    peer.once('open', () => { clearTimeout(tm); res(peer); });
-    peer.once('error', e => { clearTimeout(tm); peer.destroy(); rej(e); });
-  });
-}
+function needPeer() { if (!window.RTCPeerConnection || !window.WebSocket || !(window.crypto && crypto.subtle)) throw new Error(t('net.noPeer')); }
 async function createParty() {
   needPeer();
-  for (let i = 0; i < 4; i++) {
-    const code = newCode();
-    let peer;
-    try { peer = await openPeer(peerIdFor(code)); }
-    catch (e) { if (e && e.type === 'unavailable-id') continue; throw new Error(e && e.message && !e.type ? e.message : t('net.unreach')); }
-    leaveNet();
-    Net = freshNet();
-    Net.peer = peer;
-    Net.host = true;
-    myId = peer.id;
-    P = { code, hostId: myId, players: [publicMe()], settings: fixSettings({ ...partySettings }), phase: 'party' };
-    peer.on('connection', conn => {
-      conn.on('data', msg => hostHandle(conn, msg));
-      conn.on('close', () => dropPlayer(conn.peer));
-      conn.on('error', () => dropPlayer(conn.peer));
-    });
-    peer.on('disconnected', () => { if (!Net.leaving && Net.peer === peer) try { peer.reconnect(); } catch {} });
-    peer.on('error', () => {});
-    enterParty();
-    return;
-  }
-  throw new Error(t('net.noCode'));
-}
-async function joinParty(code) {
-  needPeer();
-  let peer;
-  try { peer = await openPeer(null); }
+  const code = newCode();
+  let node;
+  try { node = await openNode(code, true); }
   catch { throw new Error(t('net.unreach')); }
   leaveNet();
   Net = freshNet();
-  Net.peer = peer;
+  Net.peer = node;
+  Net.host = true;
+  myId = node.id;
+  P = { code, hostId: myId, players: [publicMe()], settings: fixSettings({ ...partySettings }), phase: 'party' };
+  node.onConnection = conn => {
+    conn.on('data', msg => hostHandle(conn, msg));
+    conn.on('close', () => { if (Net.conns.get(conn.peer) === conn) dropPlayer(conn.peer); });
+  };
+  enterParty();
+}
+async function joinParty(code) {
+  needPeer();
+  let node;
+  try { node = await openNode(code, false); }
+  catch { throw new Error(t('net.unreach')); }
+  leaveNet();
+  Net = freshNet();
+  Net.peer = node;
   Net.joining = true;
-  myId = peer.id;
+  myId = node.id;
+  let conn;
+  try { conn = await node.connect(); }
+  catch (e) {
+    leaveNet();
+    throw new Error(e.type === 'not-found' ? t('net.notFound', { code }) : e.type === 'p2p' ? t('net.p2pFail') : t('net.closedConn'));
+  }
+  node.closeSignals();
+  Net.hostConn = conn;
   await new Promise((res, rej) => {
     let done = false;
-    const fail = msg => { if (done) return; done = true; clearTimeout(tm); leaveNet(); rej(new Error(msg)); };
-    const tm = setTimeout(() => fail(t('net.noParty')), 15000);
-    peer.on('error', e => { if (e.type === 'peer-unavailable') fail(t('net.notFound', { code })); });
-    const conn = peer.connect(peerIdFor(code), { reliable: true });
-    conn.on('open', () => { Net.hostConn = conn; conn.send({ t: 'hello', player: publicMe() }); });
+    const tm = setTimeout(() => { if (done) return; done = true; leaveNet(); rej(new Error(t('net.noParty'))); }, 15000);
     conn.on('data', msg => {
       if (!done && msg && (msg.t === 'party' || msg.t === 'reject')) { done = true; clearTimeout(tm); res(); }
       onHostMsg(msg);
     });
-    conn.on('close', () => { if (!done) fail(t('net.closedConn')); else if (Net.hostConn === conn) hostGone(); });
+    conn.on('close', () => {
+      if (!done) { done = true; clearTimeout(tm); leaveNet(); rej(new Error(t('net.closedConn'))); }
+      else if (Net.hostConn === conn) hostGone();
+    });
+    conn.send({ t: 'hello', player: publicMe() });
   });
 }
 function startSolo() {
@@ -1969,7 +2188,7 @@ const avatarIcon = p => L.divIcon({ className: 'avpin', html: avatarHTML(p), ico
 
 // ================= countries: borders on both maps, and the country guess on Easy =================
 // Everyone loads the same world-atlas file, so a country is passed around by its name.
-const COUNTRY_URLS = ['https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json', 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json'];
+const COUNTRY_URLS = ['countries-50m.json', 'countries-110m.json', 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json'];
 let countriesP = null, COUNTRIES = null;
 // Rings that cross the 180° line are unwrapped (e.g. 179 → 181) so Leaflet does not draw a stripe across the map.
 function unwrapRing(ring) {
@@ -1986,7 +2205,7 @@ function unwrapRing(ring) {
 function loadCountries() {
   if (countriesP) return countriesP;
   countriesP = (async () => {
-    if (!window.topojson) await loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js');
+    if (!window.topojson) await loadScript(new URL('topojson-client-3.min.js', location.href).href);
     let topo = null;
     for (const u of COUNTRY_URLS) { try { const r = await fetch(u); if (r.ok) { topo = await r.json(); break; } } catch {} }
     if (!topo) throw new Error(t('gm.noBorders'));
