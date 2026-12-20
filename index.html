@@ -41,6 +41,7 @@ html[data-theme=light] .sso.apple{border-color:#000}
 .themeCtl button{gap:7px}
 .themeCtl .i{width:18px;height:18px}
 .themeCtl [data-theme-auto][aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.themeCtl .langSel{width:auto;min-height:38px;padding:0 8px;font-size:14px;font-weight:800;border-radius:12px;background:var(--ghost);cursor:pointer}
 #loginTheme{position:absolute;top:16px;right:clamp(16px,3vw,32px);z-index:2}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -341,22 +342,22 @@ select:disabled{opacity:.75}
   <div class="center">
     <div class="card login">
       <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff5a3c" d="M12 1.5c-4.4 0-8 3.4-8 7.8 0 5.6 7 12.6 7.3 12.9.4.4 1 .4 1.4 0 .3-.3 7.3-7.3 7.3-12.9 0-4.4-3.6-7.8-8-7.8Zm0 10.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2Z"/></svg>Earthdrop</div>
-      <h1>Where on Earth are you?</h1>
-      <p class="lead">Get dropped on a street somewhere in the world, look around, and pin your guess. Play solo or race your friends.</p>
+      <h1 data-i18n="login.title">Where on Earth are you?</h1>
+      <p class="lead" data-i18n="login.lead">Get dropped on a street somewhere in the world, look around, and pin your guess. Play solo or race your friends.</p>
       <div class="auth">
-        <button class="sso apple" id="appleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.62c-.03-2.66 2.17-3.94 2.27-4-1.24-1.81-3.16-2.06-3.84-2.08-1.63-.17-3.19.96-4.02.96-.83 0-2.11-.94-3.47-.91-1.78.03-3.43 1.04-4.35 2.63-1.86 3.22-.48 7.98 1.33 10.6.89 1.28 1.94 2.71 3.32 2.66 1.33-.05 1.84-.86 3.45-.86 1.61 0 2.07.86 3.48.83 1.44-.02 2.35-1.3 3.23-2.59 1.02-1.48 1.44-2.92 1.46-3-.03-.01-2.8-1.08-2.83-4.27zM13.72 4.81c.73-.89 1.23-2.12 1.09-3.35-1.06.04-2.34.71-3.1 1.6-.68.79-1.28 2.05-1.12 3.26 1.18.09 2.39-.6 3.13-1.51z"/></svg>Continue with Apple</button>
-        <div id="googleSlot"><button class="sso google" id="googleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/></svg>Continue with Google</button></div>
-        <button class="sso" id="emailBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>Continue with email</button>
+        <button class="sso apple" id="appleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.62c-.03-2.66 2.17-3.94 2.27-4-1.24-1.81-3.16-2.06-3.84-2.08-1.63-.17-3.19.96-4.02.96-.83 0-2.11-.94-3.47-.91-1.78.03-3.43 1.04-4.35 2.63-1.86 3.22-.48 7.98 1.33 10.6.89 1.28 1.94 2.71 3.32 2.66 1.33-.05 1.84-.86 3.45-.86 1.61 0 2.07.86 3.48.83 1.44-.02 2.35-1.3 3.23-2.59 1.02-1.48 1.44-2.92 1.46-3-.03-.01-2.8-1.08-2.83-4.27zM13.72 4.81c.73-.89 1.23-2.12 1.09-3.35-1.06.04-2.34.71-3.1 1.6-.68.79-1.28 2.05-1.12 3.26 1.18.09 2.39-.6 3.13-1.51z"/></svg><span data-i18n="login.apple">Continue with Apple</span></button>
+        <div id="googleSlot"><button class="sso google" id="googleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.29v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.88 8.88 4.77 12 4.77z"/></svg><span data-i18n="login.google">Continue with Google</span></button></div>
+        <button class="sso" id="emailBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span data-i18n="login.email">Continue with email</span></button>
         <form id="emailForm" hidden>
-          <label>Email<input id="emailIn" type="email" autocomplete="email" required></label>
-          <label>Nickname<input id="emailNick" maxlength="20" autocomplete="nickname" required></label>
-          <button class="go" type="submit">Continue</button>
+          <label><span data-i18n="f.email">Email</span><input id="emailIn" type="email" autocomplete="email" required></label>
+          <label><span data-i18n="f.nick">Nickname</span><input id="emailNick" maxlength="20" autocomplete="nickname" required></label>
+          <button class="go" type="submit" data-i18n="btn.continue">Continue</button>
         </form>
-        <div class="or">or</div>
-        <button class="ghost" id="guestBtn">Play as guest</button>
+        <div class="or" data-i18n="login.or">or</div>
+        <button class="ghost" id="guestBtn" data-i18n="login.guest">Play as guest</button>
       </div>
       <p class="msg" id="loginMsg" role="status"></p>
-      <p class="fine">Your email stays on this device and is never shown to other players. <button class="link" id="setupBtn1">Setup</button></p>
+      <p class="fine"><span data-i18n="login.fine">Your email stays on this device and is never shown to other players.</span> <button class="link" id="setupBtn1" data-i18n="btn.setup">Setup</button></p>
     </div>
   </div>
 </section>
@@ -366,32 +367,32 @@ select:disabled{opacity:.75}
     <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff5a3c" d="M12 1.5c-4.4 0-8 3.4-8 7.8 0 5.6 7 12.6 7.3 12.9.4.4 1 .4 1.4 0 .3-.3 7.3-7.3 7.3-12.9 0-4.4-3.6-7.8-8-7.8Zm0 10.9a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2Z"/></svg>Earthdrop</div>
     <div class="topbtns">
       <div class="themeSlot"></div>
-      <button class="mechip" id="meBtn" title="Edit your profile"><span id="meAv"></span><span id="meName"></span></button>
-      <button class="ghost sm" id="setupBtn2">Settings</button>
-      <button class="ghost sm" id="signOutBtn">Sign out</button>
+      <button class="mechip" id="meBtn" title="Edit your profile" data-i18n-title="lobby.editProfile"><span id="meAv"></span><span id="meName"></span></button>
+      <button class="ghost sm" id="setupBtn2" data-i18n="btn.settings">Settings</button>
+      <button class="ghost sm" id="signOutBtn" data-i18n="lobby.signOut">Sign out</button>
     </div>
   </header>
   <main class="wrap">
     <div class="hero">
-      <h1>Ready to get lost?</h1>
-      <p class="lead">Start a party and send your friends the code, or jump into theirs.</p>
+      <h1 data-i18n="lobby.title">Ready to get lost?</h1>
+      <p class="lead" data-i18n="lobby.lead">Start a party and send your friends the code, or jump into theirs.</p>
     </div>
     <div class="choices">
       <div class="card choice">
         <div class="ico" id="icoCreate"></div>
-        <h2>Create a party</h2>
-        <p>Up to 8 players. You pick the game mode, the map, the rounds and the timer.</p>
+        <h2 data-i18n="lobby.createH">Create a party</h2>
+        <p data-i18n="lobby.createP">Up to 8 players. You pick the game mode, the map, the rounds and the timer.</p>
         <button class="go big" id="createBtn">Create party</button>
       </div>
       <div class="card choice">
         <div class="ico" id="icoJoin"></div>
-        <h2>Join a party</h2>
-        <p>Type the 6-character code a friend sent you.</p>
-        <form id="joinForm" class="joinrow"><input id="joinCode" maxlength="6" placeholder="K7M2QX" autocomplete="off" spellcheck="false" aria-label="Party code"><button class="go big" type="submit" id="joinBtn">Join</button></form>
+        <h2 data-i18n="lobby.joinH">Join a party</h2>
+        <p data-i18n="lobby.joinP">Type the 6-character code a friend sent you.</p>
+        <form id="joinForm" class="joinrow"><input id="joinCode" maxlength="6" placeholder="K7M2QX" autocomplete="off" spellcheck="false" aria-label="Party code" data-i18n-aria="lobby.codeLabel"><button class="go big" type="submit" id="joinBtn">Join</button></form>
       </div>
     </div>
     <p class="msg" id="lobbyMsg" role="status" style="text-align:center"></p>
-    <div class="solo"><button class="ghost" id="soloBtn">Or play solo</button></div>
+    <div class="solo"><button class="ghost" id="soloBtn" data-i18n="lobby.solo">Or play solo</button></div>
     <div class="strip" id="modeStrip"></div>
   </main>
 </section>
@@ -404,46 +405,46 @@ select:disabled{opacity:.75}
   <main class="wrap">
     <div class="partyHead">
       <div><p class="kicker" id="partyKicker">Party code</p><div class="code" id="partyCode"></div></div>
-      <button class="ghost" id="copyBtn">Copy invite</button>
+      <button class="ghost" id="copyBtn" data-i18n="party.copy">Copy invite</button>
     </div>
     <div class="partyGrid">
       <div class="card">
-        <h2>Players <small id="pCount"></small></h2>
+        <h2><span data-i18n="party.players">Players</span> <small id="pCount"></small></h2>
         <ul class="players" id="players"></ul>
       </div>
       <div class="card">
-        <h2>Game mode <small id="hostNote"></small></h2>
+        <h2><span data-i18n="party.mode">Game mode</span> <small id="hostNote"></small></h2>
         <div class="modes" id="modes"></div>
-        <h2 class="diffHead">Difficulty</h2>
+        <h2 class="diffHead" data-i18n="party.diff">Difficulty</h2>
         <div class="diffs" id="diffs"></div>
         <div class="opts">
-          <label>Map<select id="mapSel"></select></label>
-          <label>Rounds<select id="roundsSel"><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></label>
-          <label>Time per round<select id="timeSel"><option value="0">No limit</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
+          <label><span data-i18n="party.map">Map</span><select id="mapSel"></select></label>
+          <label><span data-i18n="party.rounds">Rounds</span><select id="roundsSel"><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></label>
+          <label><span data-i18n="party.time">Time per round</span><select id="timeSel"><option value="0" data-i18n="time.0">No limit</option><option value="30" data-i18n="time.30">30 seconds</option><option value="60" data-i18n="time.60">1 minute</option><option value="120" data-i18n="time.120">2 minutes</option><option value="300" data-i18n="time.300">5 minutes</option></select></label>
         </div>
       </div>
     </div>
-    <div class="startbar"><button class="go big" id="startBtn">Start game</button><p id="waitNote"></p></div>
+    <div class="startbar"><button class="go big" id="startBtn" data-i18n="party.start">Start game</button><p id="waitNote"></p></div>
   </main>
 </section>
 
 <section id="game" class="screen" aria-label="Game">
   <div class="hud">
-    <div class="chip">Round<b id="hRound">1 / 5</b></div>
-    <div class="chip">Score<b id="hScore">0</b></div>
-    <div class="chip" id="hTimer" hidden>Time<b>0:00</b></div>
+    <div class="chip"><span data-i18n="game.round">Round</span><b id="hRound">1 / 5</b></div>
+    <div class="chip"><span data-i18n="game.score">Score</span><b id="hScore">0</b></div>
+    <div class="chip" id="hTimer" hidden><span data-i18n="game.time">Time</span><b>0:00</b></div>
     <div class="chip" id="hint"></div>
     <div id="strip" hidden></div>
   </div>
   <div class="tools">
-    <button id="resetBtn" title="Go back to where you were dropped">Back to start</button>
-    <button id="skipBtn" title="Swap this spot for a new random one">New spot</button>
+    <button id="resetBtn" title="Go back to where you were dropped" data-i18n="game.backStart" data-i18n-title="game.backStartT">Back to start</button>
+    <button id="skipBtn" title="Swap this spot for a new random one" data-i18n="game.newSpot" data-i18n-title="game.newSpotT">New spot</button>
     <button id="quitBtn">Menu</button>
   </div>
   <div id="guessBox">
-    <div id="gmap" aria-label="Guess map: click to place your pin"></div>
+    <div id="gmap" aria-label="Guess map: click to place your pin" data-i18n-aria="game.mapAria"></div>
     <div class="row">
-      <button id="sizeBtn" title="Bigger or smaller map">Bigger map</button>
+      <button id="sizeBtn" title="Bigger or smaller map" data-i18n-title="game.sizeT">Bigger map</button>
       <button id="guessBtn" class="go" disabled>Place a pin</button>
     </div>
   </div>
@@ -451,7 +452,7 @@ select:disabled{opacity:.75}
     <div>
       <div class="spinner"></div>
       <p id="loadMsg">Finding a place on Earth…</p>
-      <div id="loadBtns" hidden><button id="retryBtn" class="go">Try again</button><button id="loadMenuBtn">Back to party</button></div>
+      <div id="loadBtns" hidden><button id="retryBtn" class="go" data-i18n="game.tryAgain">Try again</button><button id="loadMenuBtn">Back to party</button></div>
     </div>
   </div>
 </section>
@@ -468,26 +469,26 @@ select:disabled{opacity:.75}
 <div class="modal" id="profileModal" hidden>
   <form class="card dialog" id="profileForm" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
     <h2 id="pmTitle">Your profile</h2>
-    <div class="profTop"><span id="pvAv"></span><label>Nickname<input id="nickIn" maxlength="20" required autocomplete="nickname"></label></div>
-    <p class="sub">Profile picture</p>
+    <div class="profTop"><span id="pvAv"></span><label><span data-i18n="f.nick">Nickname</span><input id="nickIn" maxlength="20" required autocomplete="nickname"></label></div>
+    <p class="sub" data-i18n="prof.pic">Profile picture</p>
     <div class="avgrid" id="avGrid"></div>
-    <div class="row"><select id="avStyle" aria-label="Picture style"></select><button type="button" class="ghost" id="shuffleBtn">Shuffle</button><span class="upload"><button type="button" class="ghost" tabindex="-1">Upload photo</button><input type="file" id="photoIn" accept="image/*" aria-label="Upload a photo"></span></div>
-    <p class="sub">Color</p>
+    <div class="row"><select id="avStyle" aria-label="Picture style" data-i18n-aria="prof.style"></select><button type="button" class="ghost" id="shuffleBtn" data-i18n="prof.shuffle">Shuffle</button><span class="upload"><button type="button" class="ghost" tabindex="-1" data-i18n="prof.upload">Upload photo</button><input type="file" id="photoIn" accept="image/*" aria-label="Upload a photo" data-i18n-aria="prof.uploadA"></span></div>
+    <p class="sub" data-i18n="prof.color">Color</p>
     <div class="swatches" id="swatches"></div>
-    <div class="row end"><button type="button" class="ghost" id="pmCancel">Cancel</button><button type="submit" class="go">Save</button></div>
+    <div class="row end"><button type="button" class="ghost" id="pmCancel" data-i18n="btn.cancel">Cancel</button><button type="submit" class="go" data-i18n="btn.save">Save</button></div>
   </form>
 </div>
 
 <div class="modal" id="setupModal" hidden>
   <form class="card dialog" id="setupForm" role="dialog" aria-modal="true" aria-labelledby="smTitle">
-    <h2 id="smTitle">Settings</h2>
-    <label>Google Maps API key (optional)<input id="cfgMaps" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
-    <p class="note" style="margin:0">Without a key the game uses Google's free Street View embed. With a Maps JavaScript API key you get a cleaner view with no road labels.</p>
-    <label>Google sign-in client ID<input id="cfgGoogle" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com"></label>
-    <label>Apple Services ID<input id="cfgApple" autocomplete="off" spellcheck="false" placeholder="com.example.earthdrop"></label>
-    <label>Apple return URL<input id="cfgAppleUrl" autocomplete="off" spellcheck="false" placeholder="https://your-site.example/earthdrop.html"></label>
-    <p class="note" style="margin:0">Google and Apple sign-in work once the game is served from a web address you registered with them. Google allows http://localhost for testing; Apple needs https. Everything here is saved only in this browser.</p>
-    <div class="row end"><button type="button" class="ghost" id="smCancel">Cancel</button><button type="submit" class="go">Save</button></div>
+    <h2 id="smTitle" data-i18n="btn.settings">Settings</h2>
+    <label><span data-i18n="set.maps">Google Maps API key (optional)</span><input id="cfgMaps" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
+    <p class="note" style="margin:0" data-i18n="set.mapsNote">Without a key the game uses Google's free Street View embed. With a Maps JavaScript API key you get a cleaner view with no road labels.</p>
+    <label><span data-i18n="set.google">Google sign-in client ID</span><input id="cfgGoogle" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com"></label>
+    <label><span data-i18n="set.apple">Apple Services ID</span><input id="cfgApple" autocomplete="off" spellcheck="false" placeholder="com.example.earthdrop"></label>
+    <label><span data-i18n="set.appleUrl">Apple return URL</span><input id="cfgAppleUrl" autocomplete="off" spellcheck="false" placeholder="https://your-site.example/earthdrop.html"></label>
+    <p class="note" style="margin:0" data-i18n="set.note2">Google and Apple sign-in work once the game is served from a web address you registered with them. Google allows http://localhost for testing; Apple needs https. Everything here is saved only in this browser.</p>
+    <div class="row end"><button type="button" class="ghost" id="smCancel" data-i18n="btn.cancel">Cancel</button><button type="submit" class="go" data-i18n="btn.save">Save</button></div>
   </form>
 </div>
 
@@ -509,6 +510,327 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('earthdrop.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('earthdrop.' + k, JSON.stringify(v)); } catch {} }
 };
+
+// ================= languages =================
+// [code, name in its own language, locale for numbers and country names, Google locale]
+const LANGS = [['en', 'English', 'en-US', 'en'], ['pt', 'Português', 'pt-PT', 'pt-PT'], ['es', 'Español', 'es-ES', 'es'], ['ru', 'Русский', 'ru-RU', 'ru'], ['zh', '中文', 'zh-CN', 'zh-CN']];
+function detectLang() {
+  const saved = store.get('lang', null);
+  if (LANGS.some(l => l[0] === saved)) return saved;
+  for (const n of navigator.languages || [navigator.language || '']) { const k = String(n).slice(0, 2).toLowerCase(); if (LANGS.some(l => l[0] === k)) return k; }
+  return 'en';
+}
+let lang = detectLang(), LI = LANGS.findIndex(l => l[0] === lang);
+const locale = () => LANGS[LI][2];
+// Every text of the game. Each row: [English, Português, Español, Русский, 中文]
+const STR = {
+  'login.title': ['Where on Earth are you?', 'Onde estás no mundo?', '¿Dónde estás en el mundo?', 'Где ты на Земле?', '你在地球的哪个角落？'],
+  'login.lead': ['Get dropped on a street somewhere in the world, look around, and pin your guess. Play solo or race your friends.', 'Aparece numa rua algures no mundo, olha à tua volta e marca o teu palpite. Joga sozinho ou desafia os teus amigos.', 'Aparece en una calle de cualquier lugar del mundo, mira a tu alrededor y marca tu respuesta. Juega solo o compite con tus amigos.', 'Тебя забросят на улицу где-то в мире: осмотрись и отметь свою догадку на карте. Играй один или соревнуйся с друзьями.', '你会被随机投放到世界某处的街道上，四处看看，然后在地图上标出你的猜测。可以单人游戏，也可以和朋友比赛。'],
+  'login.apple': ['Continue with Apple', 'Continuar com a Apple', 'Continuar con Apple', 'Продолжить с Apple', '通过 Apple 继续'],
+  'login.google': ['Continue with Google', 'Continuar com o Google', 'Continuar con Google', 'Продолжить с Google', '通过 Google 继续'],
+  'login.email': ['Continue with email', 'Continuar com email', 'Continuar con correo', 'Продолжить с email', '通过邮箱继续'],
+  'f.email': ['Email', 'Email', 'Correo electrónico', 'Email', '邮箱'],
+  'f.nick': ['Nickname', 'Alcunha', 'Apodo', 'Никнейм', '昵称'],
+  'btn.continue': ['Continue', 'Continuar', 'Continuar', 'Продолжить', '继续'],
+  'login.or': ['or', 'ou', 'o', 'или', '或'],
+  'login.guest': ['Play as guest', 'Jogar como convidado', 'Jugar como invitado', 'Играть как гость', '以游客身份游戏'],
+  'login.fine': ['Your email stays on this device and is never shown to other players.', 'O teu email fica neste dispositivo e nunca é mostrado a outros jogadores.', 'Tu correo se queda en este dispositivo y nunca se muestra a otros jugadores.', 'Твой email хранится только на этом устройстве и никогда не показывается другим игрокам.', '你的邮箱只保存在本设备上，绝不会显示给其他玩家。'],
+  'btn.setup': ['Setup', 'Configuração', 'Configuración', 'Настройка', '配置'],
+  'btn.settings': ['Settings', 'Definições', 'Ajustes', 'Настройки', '设置'],
+  'btn.cancel': ['Cancel', 'Cancelar', 'Cancelar', 'Отмена', '取消'],
+  'btn.save': ['Save', 'Guardar', 'Guardar', 'Сохранить', '保存'],
+  'login.badEmail': ['That email address does not look right.', 'Esse endereço de email não parece correto.', 'Esa dirección de correo no parece correcta.', 'Этот адрес email выглядит неправильно.', '这个邮箱地址看起来不对。'],
+  'login.noNick': ['Pick a nickname.', 'Escolhe uma alcunha.', 'Elige un apodo.', 'Придумай никнейм.', '请取一个昵称。'],
+  'login.gNoId': ['Google sign-in is not set up for this copy of the game yet. Add a Google OAuth client ID under Setup, or continue with email or as a guest.', 'O início de sessão com o Google ainda não está configurado nesta cópia do jogo. Adiciona um ID de cliente OAuth do Google em Configuração, ou continua com email ou como convidado.', 'El inicio de sesión con Google aún no está configurado en esta copia del juego. Añade un ID de cliente OAuth de Google en Configuración, o continúa con correo o como invitado.', 'Вход через Google в этой копии игры пока не настроен. Добавь OAuth client ID Google в разделе «Настройка» или продолжи с email или как гость.', '此版本的游戏尚未设置 Google 登录。请在“配置”中添加 Google OAuth 客户端 ID，或使用邮箱或游客身份继续。'],
+  'login.gFile': ['Google sign-in only works when the game is opened from a web address (http://localhost or your own site), not straight from a file.', 'O início de sessão com o Google só funciona quando o jogo é aberto a partir de um endereço web (http://localhost ou o teu site), não diretamente de um ficheiro.', 'El inicio de sesión con Google solo funciona cuando el juego se abre desde una dirección web (http://localhost o tu propio sitio), no directamente desde un archivo.', 'Вход через Google работает, только если игра открыта по веб-адресу (http://localhost или твой сайт), а не прямо из файла.', 'Google 登录只有在通过网址（http://localhost 或你自己的网站）打开游戏时才能使用，直接打开文件不行。'],
+  'login.gFail': ['Google sign-in could not start. Check the client ID under Setup.', 'Não foi possível iniciar sessão com o Google. Verifica o ID de cliente em Configuração.', 'No se pudo iniciar sesión con Google. Revisa el ID de cliente en Configuración.', 'Не удалось запустить вход через Google. Проверь client ID в разделе «Настройка».', '无法启动 Google 登录。请检查“配置”中的客户端 ID。'],
+  'login.aNoId': ['Sign in with Apple is not set up for this copy of the game yet. Add your Apple Services ID and return URL under Setup, or continue with email or as a guest.', 'O início de sessão com a Apple ainda não está configurado nesta cópia do jogo. Adiciona o teu Apple Services ID e o URL de retorno em Configuração, ou continua com email ou como convidado.', 'Iniciar sesión con Apple aún no está configurado en esta copia del juego. Añade tu Apple Services ID y la URL de retorno en Configuración, o continúa con correo o como invitado.', 'Вход через Apple в этой копии игры пока не настроен. Добавь Apple Services ID и адрес возврата в разделе «Настройка» или продолжи с email или как гость.', '此版本的游戏尚未设置 Apple 登录。请在“配置”中添加你的 Apple Services ID 和返回网址，或使用邮箱或游客身份继续。'],
+  'login.aHttps': ['Sign in with Apple only works on an https web address that you registered with Apple.', 'O início de sessão com a Apple só funciona num endereço https que registaste na Apple.', 'Iniciar sesión con Apple solo funciona en una dirección https que hayas registrado en Apple.', 'Вход через Apple работает только на https-адресе, который зарегистрирован в Apple.', 'Apple 登录只能在你已向 Apple 注册的 https 网址上使用。'],
+  'login.aFail': ['Apple sign-in did not finish. Check the Services ID and return URL under Setup.', 'O início de sessão com a Apple não terminou. Verifica o Services ID e o URL de retorno em Configuração.', 'El inicio de sesión con Apple no terminó. Revisa el Services ID y la URL de retorno en Configuración.', 'Вход через Apple не завершился. Проверь Services ID и адрес возврата в разделе «Настройка».', 'Apple 登录未完成。请检查“配置”中的 Services ID 和返回网址。'],
+  'lang.label': ['Language', 'Idioma', 'Idioma', 'Язык', '语言'],
+  'theme.label': ['Theme', 'Tema', 'Tema', 'Тема', '主题'],
+  'theme.dark': ['Dark', 'Escuro', 'Oscuro', 'Тёмная', '深色'],
+  'theme.light': ['Light', 'Claro', 'Claro', 'Светлая', '浅色'],
+  'theme.auto': ['Auto', 'Auto', 'Auto', 'Авто', '自动'],
+  'theme.toDark': ['Switch to dark mode', 'Mudar para o modo escuro', 'Cambiar al modo oscuro', 'Включить тёмную тему', '切换到深色模式'],
+  'theme.toLight': ['Switch to light mode', 'Mudar para o modo claro', 'Cambiar al modo claro', 'Включить светлую тему', '切换到浅色模式'],
+  'theme.autoOn': ['On: follows your device and switches light/dark by itself', 'Ligado: segue o teu dispositivo e muda entre claro e escuro sozinho', 'Activado: sigue a tu dispositivo y cambia entre claro y oscuro solo', 'Включено: следует за устройством и само переключает светлую и тёмную тему', '已开启：跟随你的设备自动切换浅色/深色'],
+  'theme.autoOff': ['Follow your device and switch light/dark by itself', 'Seguir o teu dispositivo e mudar entre claro e escuro sozinho', 'Seguir a tu dispositivo y cambiar entre claro y oscuro solo', 'Следовать за устройством и самой переключать светлую и тёмную тему', '跟随你的设备自动切换浅色/深色'],
+  'lobby.editProfile': ['Edit your profile', 'Editar o teu perfil', 'Editar tu perfil', 'Изменить профиль', '编辑个人资料'],
+  'lobby.signOut': ['Sign out', 'Terminar sessão', 'Cerrar sesión', 'Выйти', '退出登录'],
+  'lobby.title': ['Ready to get lost?', 'Pronto para te perderes?', '¿Listo para perderte?', 'Готов заблудиться?', '准备好迷路了吗？'],
+  'lobby.lead': ['Start a party and send your friends the code, or jump into theirs.', 'Cria uma sala e envia o código aos teus amigos, ou entra na deles.', 'Crea una sala y envía el código a tus amigos, o únete a la suya.', 'Создай комнату и отправь друзьям код или зайди в их комнату.', '创建一个房间并把代码发给朋友，或者加入他们的房间。'],
+  'lobby.createH': ['Create a party', 'Criar uma sala', 'Crear una sala', 'Создать комнату', '创建房间'],
+  'lobby.createP': ['Up to 8 players. You pick the game mode, the map, the rounds and the timer.', 'Até 8 jogadores. Tu escolhes o modo de jogo, o mapa, as rondas e o tempo.', 'Hasta 8 jugadores. Tú eliges el modo de juego, el mapa, las rondas y el tiempo.', 'До 8 игроков. Ты выбираешь режим, карту, число раундов и таймер.', '最多 8 名玩家。由你选择游戏模式、地图、回合数和计时。'],
+  'lobby.create': ['Create party', 'Criar sala', 'Crear sala', 'Создать комнату', '创建房间'],
+  'lobby.creating': ['Creating…', 'A criar…', 'Creando…', 'Создаём…', '正在创建…'],
+  'lobby.joinH': ['Join a party', 'Entrar numa sala', 'Unirse a una sala', 'Войти в комнату', '加入房间'],
+  'lobby.joinP': ['Type the 6-character code a friend sent you.', 'Escreve o código de 6 caracteres que um amigo te enviou.', 'Escribe el código de 6 caracteres que te envió un amigo.', 'Введи 6-значный код, который прислал друг.', '输入朋友发给你的 6 位代码。'],
+  'lobby.codeLabel': ['Party code', 'Código da sala', 'Código de la sala', 'Код комнаты', '房间代码'],
+  'lobby.join': ['Join', 'Entrar', 'Unirse', 'Войти', '加入'],
+  'lobby.joining': ['Joining…', 'A entrar…', 'Uniéndote…', 'Входим…', '正在加入…'],
+  'lobby.solo': ['Or play solo', 'Ou joga sozinho', 'O juega solo', 'Или играй один', '或者单人游戏'],
+  'lobby.ways': ['{n} ways to play', '{n} formas de jogar', '{n} formas de jugar', 'Режимов игры: {n}', '{n} 种玩法'],
+  'lobby.codeLen': ['Party codes have 6 characters.', 'Os códigos de sala têm 6 caracteres.', 'Los códigos de sala tienen 6 caracteres.', 'Код комнаты состоит из 6 символов.', '房间代码为 6 个字符。'],
+  'lobby.createFail': ['Could not create a party.', 'Não foi possível criar uma sala.', 'No se pudo crear una sala.', 'Не удалось создать комнату.', '无法创建房间。'],
+  'lobby.joinFail': ['Could not join that party.', 'Não foi possível entrar nessa sala.', 'No se pudo unir a esa sala.', 'Не удалось войти в эту комнату.', '无法加入该房间。'],
+  'net.noPeer': ['Multiplayer could not load. Check your connection, or play solo.', 'Não foi possível carregar o multijogador. Verifica a tua ligação ou joga sozinho.', 'No se pudo cargar el multijugador. Revisa tu conexión o juega solo.', 'Не удалось загрузить мультиплеер. Проверь подключение или играй один.', '多人模式加载失败。请检查网络连接，或单人游戏。'],
+  'net.noAnswer': ['The party server did not answer. Check your connection and try again.', 'O servidor das salas não respondeu. Verifica a tua ligação e tenta outra vez.', 'El servidor de salas no respondió. Revisa tu conexión y vuelve a intentarlo.', 'Сервер комнат не ответил. Проверь подключение и попробуй ещё раз.', '房间服务器没有响应。请检查网络连接后重试。'],
+  'net.unreach': ['Could not reach the party server. Check your connection and try again.', 'Não foi possível contactar o servidor das salas. Verifica a tua ligação e tenta outra vez.', 'No se pudo conectar con el servidor de salas. Revisa tu conexión y vuelve a intentarlo.', 'Не удалось связаться с сервером комнат. Проверь подключение и попробуй ещё раз.', '无法连接房间服务器。请检查网络连接后重试。'],
+  'net.noCode': ['Could not create a party code. Try again.', 'Não foi possível criar um código de sala. Tenta outra vez.', 'No se pudo crear un código de sala. Inténtalo de nuevo.', 'Не удалось создать код комнаты. Попробуй ещё раз.', '无法生成房间代码。请重试。'],
+  'net.noParty': ['Could not reach that party. Check the code and try again.', 'Não foi possível chegar a essa sala. Verifica o código e tenta outra vez.', 'No se pudo llegar a esa sala. Revisa el código y vuelve a intentarlo.', 'Не удалось подключиться к этой комнате. Проверь код и попробуй ещё раз.', '无法连接到该房间。请检查代码后重试。'],
+  'net.notFound': ['No party found with code {code}.', 'Não há nenhuma sala com o código {code}.', 'No hay ninguna sala con el código {code}.', 'Комната с кодом {code} не найдена.', '没有找到代码为 {code} 的房间。'],
+  'net.closedConn': ['The party closed the connection.', 'A sala fechou a ligação.', 'La sala cerró la conexión.', 'Комната закрыла соединение.', '房间断开了连接。'],
+  'net.hostClosed': ['The party was closed by the host.', 'O anfitrião fechou a sala.', 'El anfitrión cerró la sala.', 'Хозяин закрыл комнату.', '房主关闭了房间。'],
+  'net.rejGame': ['That party is in the middle of a game. Ask the host to let you in after this one.', 'Essa sala está a meio de um jogo. Pede ao anfitrião para te deixar entrar depois deste.', 'Esa sala está en mitad de una partida. Pide al anfitrión que te deje entrar después de esta.', 'В этой комнате идёт игра. Попроси хозяина впустить тебя после неё.', '该房间正在游戏中。请让房主在这一局结束后让你加入。'],
+  'net.rejFull': ['That party is full.', 'Essa sala está cheia.', 'Esa sala está llena.', 'Эта комната заполнена.', '该房间已满。'],
+  'note.joined': ['{name} joined the party', '{name} entrou na sala', '{name} se unió a la sala', '{name} заходит в комнату', '{name} 加入了房间'],
+  'note.left': ['{name} left', '{name} saiu', '{name} se fue', '{name} выходит из комнаты', '{name} 离开了'],
+  'party.modeSwitched': ["{mode} can't be played on {map}, so it's Classic now", '{mode} não pode ser jogado em {map}, por isso passou a Clássico', '{mode} no se puede jugar en {map}, así que ahora es Clásico', 'Режим «{mode}» недоступен на карте «{map}», поэтому включена «Классика»', '{mode}无法在{map}游玩，已切换为经典模式'],
+  'player': ['Player', 'Jogador', 'Jugador', 'Игрок', '玩家'],
+  'gm.slow': ['Google Maps took too long to load. Check your connection.', 'O Google Maps demorou demasiado a carregar. Verifica a tua ligação.', 'Google Maps tardó demasiado en cargar. Revisa tu conexión.', 'Google Карты загружались слишком долго. Проверь подключение.', 'Google 地图加载时间过长。请检查网络连接。'],
+  'gm.badKey': ['Google rejected the Maps API key in Settings. Using the free view instead.', 'O Google rejeitou a chave da API do Maps nas Definições. A usar a vista gratuita.', 'Google rechazó la clave de API de Maps en Ajustes. Se usa la vista gratuita.', 'Google отклонил ключ Maps API из настроек. Используется бесплатный просмотр.', 'Google 拒绝了设置中的 Maps API 密钥，改用免费视图。'],
+  'gm.unreach': ['Could not reach Google Maps. Check your connection.', 'Não foi possível contactar o Google Maps. Verifica a tua ligação.', 'No se pudo conectar con Google Maps. Revisa tu conexión.', 'Не удалось связаться с Google Картами. Проверь подключение.', '无法连接 Google 地图。请检查网络连接。'],
+  'gm.noCover': ['Could not find Street View coverage right now. Check your connection and try again.', 'Não foi possível encontrar Street View agora. Verifica a tua ligação e tenta outra vez.', 'No se encontró Street View en este momento. Revisa tu conexión y vuelve a intentarlo.', 'Сейчас не удалось найти Street View. Проверь подключение и попробуй ещё раз.', '暂时找不到街景。请检查网络连接后重试。'],
+  'gm.noPlaces': ['This mode has no places loaded.', 'Este modo não tem lugares carregados.', 'Este modo no tiene lugares cargados.', 'В этом режиме нет загруженных мест.', '此模式没有加载任何地点。'],
+  'gm.noBorders': ['Could not load the country borders.', 'Não foi possível carregar as fronteiras dos países.', 'No se pudieron cargar las fronteras de los países.', 'Не удалось загрузить границы стран.', '无法加载国家边界。'],
+  'gm.noPlace': ['Could not find a place.', 'Não foi possível encontrar um lugar.', 'No se pudo encontrar un lugar.', 'Не удалось найти место.', '找不到地点。'],
+  'set.saved': ['Saved. Reloading to apply…', 'Guardado. A recarregar para aplicar…', 'Guardado. Recargando para aplicar…', 'Сохранено. Перезагружаем…', '已保存。正在重新加载…'],
+  'set.maps': ['Google Maps API key (optional)', 'Chave da API do Google Maps (opcional)', 'Clave de API de Google Maps (opcional)', 'Ключ Google Maps API (необязательно)', 'Google 地图 API 密钥（可选）'],
+  'set.mapsNote': ["Without a key the game uses Google's free Street View embed. With a Maps JavaScript API key you get a cleaner view with no road labels.", 'Sem chave, o jogo usa o Street View gratuito incorporado do Google. Com uma chave da Maps JavaScript API tens uma vista mais limpa, sem nomes de estradas.', 'Sin clave, el juego usa el Street View gratuito integrado de Google. Con una clave de Maps JavaScript API obtienes una vista más limpia, sin nombres de calles.', 'Без ключа игра использует бесплатную встроенную панораму Street View от Google. С ключом Maps JavaScript API вид чище, без подписей дорог.', '没有密钥时，游戏使用 Google 免费的街景嵌入。使用 Maps JavaScript API 密钥可获得更干净的画面，没有道路标签。'],
+  'set.google': ['Google sign-in client ID', 'ID de cliente do início de sessão Google', 'ID de cliente de inicio de sesión de Google', 'Client ID для входа через Google', 'Google 登录客户端 ID'],
+  'set.apple': ['Apple Services ID'],
+  'set.appleUrl': ['Apple return URL', 'URL de retorno da Apple', 'URL de retorno de Apple', 'Адрес возврата Apple', 'Apple 返回网址'],
+  'set.note2': ['Google and Apple sign-in work once the game is served from a web address you registered with them. Google allows http://localhost for testing; Apple needs https. Everything here is saved only in this browser.', 'O início de sessão com o Google e a Apple funciona quando o jogo é aberto a partir de um endereço web que registaste neles. O Google permite http://localhost para testes; a Apple precisa de https. Tudo aqui fica guardado apenas neste navegador.', 'El inicio de sesión con Google y Apple funciona cuando el juego se abre desde una dirección web que registraste con ellos. Google permite http://localhost para pruebas; Apple necesita https. Todo lo de aquí se guarda solo en este navegador.', 'Вход через Google и Apple работает, когда игра открыта с веб-адреса, зарегистрированного у них. Google разрешает http://localhost для тестов; Apple нужен https. Всё здесь сохраняется только в этом браузере.', '只有当游戏从你在 Google 和 Apple 注册过的网址打开时，才能使用它们的登录。Google 允许用 http://localhost 测试；Apple 需要 https。这里的所有内容只保存在本浏览器中。'],
+  'prof.title': ['Your profile', 'O teu perfil', 'Tu perfil', 'Твой профиль', '你的个人资料'],
+  'prof.first': ['Make it yours', 'Personaliza o teu perfil', 'Hazlo tuyo', 'Настрой профиль под себя', '打造你的形象'],
+  'prof.pic': ['Profile picture', 'Foto de perfil', 'Foto de perfil', 'Аватар', '头像'],
+  'prof.picN': ['Picture {n}', 'Imagem {n}', 'Imagen {n}', 'Картинка {n}', '图片 {n}'],
+  'prof.style': ['Picture style', 'Estilo da imagem', 'Estilo de imagen', 'Стиль картинки', '图片风格'],
+  'prof.shuffle': ['Shuffle', 'Baralhar', 'Mezclar', 'Перемешать', '换一批'],
+  'prof.upload': ['Upload photo', 'Carregar foto', 'Subir foto', 'Загрузить фото', '上传照片'],
+  'prof.uploadA': ['Upload a photo', 'Carregar uma foto', 'Subir una foto', 'Загрузить фото', '上传一张照片'],
+  'prof.color': ['Color', 'Cor', 'Color', 'Цвет', '颜色'],
+  'prof.colorN': ['Color {c}', 'Cor {c}', 'Color {c}', 'Цвет {c}', '颜色 {c}'],
+  'prof.taken': ['Taken by another player', 'Escolhida por outro jogador', 'Elegido por otro jugador', 'Занят другим игроком', '已被其他玩家选用'],
+  'prof.badPic': ['That picture could not be opened.', 'Não foi possível abrir essa imagem.', 'No se pudo abrir esa imagen.', 'Не удалось открыть эту картинку.', '无法打开这张图片。'],
+  'av.adventurer': ['Adventurers', 'Aventureiros', 'Aventureros', 'Путешественники', '冒险家'],
+  'av.avataaars': ['Cartoon people', 'Pessoas em desenho', 'Personas de dibujos', 'Мультяшные люди', '卡通人物'],
+  'av.notionists': ['Sketches', 'Esboços', 'Bocetos', 'Скетчи', '素描'],
+  'av.bottts': ['Robots', 'Robôs', 'Robots', 'Роботы', '机器人'],
+  'av.thumbs': ['Blobs', 'Bolhas', 'Burbujas', 'Капельки', '小圆团'],
+  'av.pixel-art': ['Pixel art', 'Pixel art', 'Pixel art', 'Пиксель-арт', '像素风'],
+  'map.world': ['Whole world', 'Mundo inteiro', 'Todo el mundo', 'Весь мир', '全世界'],
+  'map.continents': ['Continents', 'Continentes', 'Continentes', 'Континенты', '大洲'],
+  'map.ptRegions': ['Portugal: regions', 'Portugal: regiões', 'Portugal: regiones', 'Португалия: регионы', '葡萄牙：地区'],
+  'map.ptCities': ['Portugal: cities', 'Portugal: cidades', 'Portugal: ciudades', 'Португалия: города', '葡萄牙：城市'],
+  'map.ptAll': ['All of Portugal', 'Portugal inteiro', 'Todo Portugal', 'Вся Португалия', '整个葡萄牙'],
+  'map.countries': ['Countries', 'Países', 'Países', 'Страны', '国家'],
+  'reg.eu': ['Europe', 'Europa', 'Europa', 'Европа', '欧洲'],
+  'reg.am': ['The Americas', 'Américas', 'América', 'Америка', '美洲'],
+  'reg.as': ['Asia', 'Ásia', 'Asia', 'Азия', '亚洲'],
+  'reg.af': ['Africa', 'África', 'África', 'Африка', '非洲'],
+  'reg.oc': ['Oceania', 'Oceânia', 'Oceanía', 'Океания', '大洋洲'],
+  'pt.norte': ['Norte', 'Norte', 'Norte', 'Север', '北部'],
+  'pt.norte.sub': ['Porto, Braga, Douro', '', '', 'Порту, Брага, Дору', '波尔图、布拉加、杜罗'],
+  'pt.centro': ['Centro', 'Centro', 'Centro', 'Центр', '中部'],
+  'pt.centro.sub': ['Coimbra, Aveiro, Leiria', '', '', 'Коимбра, Авейру, Лейрия', '科英布拉、阿威罗、莱里亚'],
+  'pt.lisboa': ['Lisbon area', 'Área de Lisboa', 'Área de Lisboa', 'Лиссабон и окрестности', '里斯本地区'],
+  'pt.lisboa.sub': ['Lisbon, Sintra, Cascais, Setúbal', 'Lisboa, Sintra, Cascais, Setúbal', 'Lisboa, Sintra, Cascais, Setúbal', 'Лиссабон, Синтра, Кашкайш, Сетубал', '里斯本、辛特拉、卡斯凯什、塞图巴尔'],
+  'pt.alentejo': ['Alentejo', '', '', 'Алентежу', '阿连特茹'],
+  'pt.alentejo.sub': ['Évora, Beja, Portalegre', '', '', 'Эвора, Бежа, Порталегри', '埃武拉、贝雅、波塔莱格雷'],
+  'pt.algarve': ['Algarve', '', '', 'Алгарве', '阿尔加维'],
+  'pt.algarve.sub': ['Faro, Lagos, Albufeira', '', '', 'Фару, Лагуш, Албуфейра', '法鲁、拉各斯、阿尔布费拉'],
+  'pt.madeira': ['Madeira', '', '', 'Мадейра', '马德拉'],
+  'pt.madeira.sub': ['Funchal, Porto Santo', '', '', 'Фуншал, Порту-Санту', '丰沙尔、圣港岛'],
+  'pt.azores': ['Azores', 'Açores', 'Azores', 'Азорские острова', '亚速尔群岛'],
+  'pt.azores.sub': ['São Miguel, Terceira, Pico, Faial', '', '', 'Сан-Мигел, Терсейра, Пику, Фаял', '圣米格尔、特塞拉、皮库、法亚尔'],
+  'pt.lisbon': ['Lisbon', 'Lisboa', 'Lisboa', 'Лиссабон', '里斯本'],
+  'pt.porto': ['Porto', '', 'Oporto', 'Порту', '波尔图'],
+  'pt.cascais': ['Cascais & Estoril', '', '', 'Кашкайш и Эшторил', '卡斯凯什和埃斯托里尔'],
+  'pt.sintra': ['Sintra', '', '', 'Синтра', '辛特拉'],
+  'pt.coimbra': ['Coimbra', '', '', 'Коимбра', '科英布拉'],
+  'pt.braga': ['Braga', '', '', 'Брага', '布拉加'],
+  'pt.guimaraes': ['Guimarães', '', '', 'Гимарайнш', '吉马良斯'],
+  'pt.aveiro': ['Aveiro', '', '', 'Авейру', '阿威罗'],
+  'pt.evora': ['Évora', '', '', 'Эвора', '埃武拉'],
+  'pt.faro': ['Faro', '', '', 'Фару', '法鲁'],
+  'pt.lagos': ['Lagos', '', '', 'Лагуш', '拉各斯'],
+  'pt.albufeira': ['Albufeira', '', '', 'Албуфейра', '阿尔布费拉'],
+  'pt.peniche': ['Peniche', '', '', 'Пениши', '佩尼谢'],
+  'pt.funchal': ['Funchal', '', '', 'Фуншал', '丰沙尔'],
+  'mode.classic.name': ['Classic', 'Clássico', 'Clásico', 'Классика', '经典'],
+  'mode.classic.desc': ['Any road, anywhere on the map', 'Qualquer estrada, em qualquer ponto do mapa', 'Cualquier carretera, en cualquier parte del mapa', 'Любая дорога в любой точке карты', '地图上任意地点的任意道路'],
+  'mode.classic.loading': ['Finding a random place on Earth…', 'A procurar um lugar aleatório na Terra…', 'Buscando un lugar al azar en la Tierra…', 'Ищем случайное место на Земле…', '正在寻找地球上的随机地点…'],
+  'mode.famous.name': ['Famous places', 'Lugares famosos', 'Lugares famosos', 'Знаменитые места', '著名地标'],
+  'mode.famous.desc': ['Landmarks everyone knows', 'Monumentos que toda a gente conhece', 'Monumentos que todo el mundo conoce', 'Достопримечательности, которые знают все', '人人都知道的地标'],
+  'mode.famous.hint': ['You are looking at something famous', 'Estás a olhar para algo famoso', 'Estás mirando algo famoso', 'Перед тобой что-то знаменитое', '你正看着一个著名的地方'],
+  'mode.famous.loading': ['Picking a famous place…', 'A escolher um lugar famoso…', 'Eligiendo un lugar famoso…', 'Выбираем знаменитое место…', '正在挑选一个著名地点…'],
+  'mode.mcd.name': ["McDonald's", "McDonald's", "McDonald's", "McDonald's", '麦当劳'],
+  'mode.mcd.desc': ["You start in front of a McDonald's", "Começas em frente a um McDonald's", "Empiezas frente a un McDonald's", "Ты начинаешь перед McDonald's", '你从一家麦当劳门前出发'],
+  'mode.mcd.hint': ["You're facing a McDonald's", "Estás de frente para um McDonald's", "Estás frente a un McDonald's", "Перед тобой McDonald's", '你正面对一家麦当劳'],
+  'mode.mcd.a': ["A McDonald's", "Um McDonald's", "Un McDonald's", "McDonald's", '一家麦当劳'],
+  'mode.mcd.loading': ["Looking for a McDonald's…", "À procura de um McDonald's…", "Buscando un McDonald's…", "Ищем McDonald's…", '正在寻找麦当劳…'],
+  'mode.dump.name': ['Landfills', 'Aterros', 'Vertederos', 'Свалки', '垃圾填埋场'],
+  'mode.dump.desc': ['Garbage mountains, dirt and dumps', 'Montanhas de lixo, terra e lixeiras', 'Montañas de basura, tierra y vertederos', 'Горы мусора, грязь и свалки', '垃圾山、泥土和垃圾场'],
+  'mode.dump.hint': ['A landfill is nearby. Hold your nose', 'Há um aterro aqui perto. Tapa o nariz', 'Hay un vertedero cerca. Tápate la nariz', 'Рядом свалка. Зажми нос', '附近有个垃圾填埋场，捂住鼻子'],
+  'mode.dump.a': ['A landfill', 'Um aterro', 'Un vertedero', 'Свалка', '一个垃圾填埋场'],
+  'mode.dump.loading': ['Following the garbage trucks…', 'A seguir os camiões do lixo…', 'Siguiendo a los camiones de basura…', 'Едем за мусоровозами…', '正在跟着垃圾车走…'],
+  'mode.wc.name': ['Public toilets', 'Casas de banho públicas', 'Baños públicos', 'Общественные туалеты', '公共厕所'],
+  'mode.wc.desc': ['Find the loo, then guess', 'Encontra a casa de banho e depois adivinha', 'Encuentra el baño y luego adivina', 'Найди туалет, а потом угадай', '先找到厕所，再来猜'],
+  'mode.wc.hint': ['A public toilet is nearby', 'Há uma casa de banho pública aqui perto', 'Hay un baño público cerca', 'Рядом общественный туалет', '附近有个公共厕所'],
+  'mode.wc.a': ['A public toilet', 'Uma casa de banho pública', 'Un baño público', 'Общественный туалет', '一个公共厕所'],
+  'mode.wc.loading': ['Looking for a toilet…', 'À procura de uma casa de banho…', 'Buscando un baño…', 'Ищем туалет…', '正在寻找厕所…'],
+  'mode.lighthouse.name': ['Lighthouses', 'Faróis', 'Faros', 'Маяки', '灯塔'],
+  'mode.lighthouse.desc': ['Coastlines, cliffs and beacons', 'Costas, falésias e faróis', 'Costas, acantilados y faros', 'Побережья, скалы и маяки', '海岸、悬崖和灯塔'],
+  'mode.lighthouse.hint': ['A lighthouse is nearby', 'Há um farol aqui perto', 'Hay un faro cerca', 'Рядом маяк', '附近有座灯塔'],
+  'mode.lighthouse.a': ['A lighthouse', 'Um farol', 'Un faro', 'Маяк', '一座灯塔'],
+  'mode.lighthouse.loading': ['Following the coast…', 'A seguir a costa…', 'Siguiendo la costa…', 'Едем вдоль побережья…', '正在沿着海岸线寻找…'],
+  'mode.stadium.name': ['Stadiums', 'Estádios', 'Estadios', 'Стадионы', '体育场'],
+  'mode.stadium.desc': ['Football grounds big and small', 'Campos de futebol grandes e pequenos', 'Campos de fútbol grandes y pequeños', 'Футбольные стадионы, большие и маленькие', '大大小小的足球场'],
+  'mode.stadium.hint': ['You are next to a stadium', 'Estás ao lado de um estádio', 'Estás junto a un estadio', 'Ты рядом со стадионом', '你在一座体育场旁边'],
+  'mode.stadium.a': ['A stadium', 'Um estádio', 'Un estadio', 'Стадион', '一座体育场'],
+  'mode.stadium.loading': ['Looking for a stadium…', 'À procura de um estádio…', 'Buscando un estadio…', 'Ищем стадион…', '正在寻找体育场…'],
+  'mode.fuel.name': ['Gas stations', 'Bombas de gasolina', 'Gasolineras', 'Заправки', '加油站'],
+  'mode.fuel.desc': ['Fill up the tank, then guess', 'Enche o depósito e depois adivinha', 'Llena el depósito y luego adivina', 'Заправься, а потом угадай', '加满油，再来猜'],
+  'mode.fuel.hint': ["You're at a gas station", 'Estás numa bomba de gasolina', 'Estás en una gasolinera', 'Ты на заправке', '你在一个加油站'],
+  'mode.fuel.a': ['A gas station', 'Uma bomba de gasolina', 'Una gasolinera', 'Заправка', '一个加油站'],
+  'mode.fuel.loading': ['Looking for a gas station…', 'À procura de uma bomba de gasolina…', 'Buscando una gasolinera…', 'Ищем заправку…', '正在寻找加油站…'],
+  'diff.easy.name': ['Easy', 'Fácil', 'Fácil', 'Лёгкий', '简单'],
+  'diff.easy.desc': ['Just pick the right country', 'Basta escolher o país certo', 'Solo elige el país correcto', 'Просто выбери правильную страну', '只要选对国家'],
+  'diff.medium.name': ['Medium', 'Médio', 'Medio', 'Средний', '中等'],
+  'diff.medium.desc': ['Pin the spot: busier streets, kinder scoring', 'Marca o local: ruas mais movimentadas, pontuação mais simpática', 'Marca el lugar: calles más concurridas, puntuación más amable', 'Отметь точку: оживлённые улицы, мягкий подсчёт очков', '标出具体位置：街道更热闹，计分更宽松'],
+  'diff.hard.name': ['Hard', 'Difícil', 'Difícil', 'Сложный', '困难'],
+  'diff.hard.desc': ['Remote spots, you start facing away, tougher scoring', 'Locais remotos, começas de costas, pontuação mais exigente', 'Lugares remotos, empiezas mirando hacia otro lado, puntuación más dura', 'Глухие места, стартуешь спиной к цели, строгий подсчёт', '偏僻地点，开局背对目标，计分更严格'],
+  'party.code': ['Party code', 'Código da sala', 'Código de la sala', 'Код комнаты', '房间代码'],
+  'party.solo': ['Solo game', 'Jogo a solo', 'Partida en solitario', 'Одиночная игра', '单人游戏'],
+  'party.justYou': ['Just you', 'Só tu', 'Solo tú', 'Только ты', '只有你'],
+  'party.copy': ['Copy invite', 'Copiar convite', 'Copiar invitación', 'Скопировать приглашение', '复制邀请'],
+  'party.backLobby': ['Back to lobby', 'Voltar ao início', 'Volver al inicio', 'Назад в лобби', '返回大厅'],
+  'party.close': ['Close party', 'Fechar sala', 'Cerrar sala', 'Закрыть комнату', '关闭房间'],
+  'party.leave': ['Leave party', 'Sair da sala', 'Salir de la sala', 'Выйти из комнаты', '离开房间'],
+  'party.count': ['{n} of {max}', '{n} de {max}', '{n} de {max}', '{n} из {max}', '{n} / {max}'],
+  'party.host': ['Host', 'Anfitrião', 'Anfitrión', 'Хозяин', '房主'],
+  'party.you': ['You', 'Tu', 'Tú', 'Ты', '你'],
+  'party.explorer': ['Explorer', 'Explorador', 'Explorador', 'Исследователь', '探险家'],
+  'party.edit': ['Edit', 'Editar', 'Editar', 'Изменить', '编辑'],
+  'party.waitFriends': ['Waiting for friends. Send them the code above.', 'À espera de amigos. Envia-lhes o código acima.', 'Esperando a tus amigos. Envíales el código de arriba.', 'Ждём друзей. Отправь им код выше.', '正在等待朋友。把上面的代码发给他们。'],
+  'party.notEnough': ['Not enough of these on this map', 'Não há suficientes neste mapa', 'No hay suficientes en este mapa', 'На этой карте их слишком мало', '此地图上数量不足'],
+  'party.hostPicks': ['The host picks', 'O anfitrião escolhe', 'Elige el anfitrión', 'Выбирает хозяин', '由房主选择'],
+  'party.startAlone': ['You can start alone or wait for friends.', 'Podes começar sozinho ou esperar pelos amigos.', 'Puedes empezar solo o esperar a tus amigos.', 'Можно начать одному или подождать друзей.', '你可以独自开始，也可以等朋友。'],
+  'party.ready': ['{n} players ready.', '{n} jogadores prontos.', '{n} jugadores listos.', 'Игроков готово: {n}.', '{n} 名玩家已就绪。'],
+  'party.waitHost': ['Waiting for the host to start the game…', 'À espera que o anfitrião comece o jogo…', 'Esperando a que el anfitrión empiece la partida…', 'Ждём, когда хозяин начнёт игру…', '正在等待房主开始游戏…'],
+  'party.invite': ['Join my Earthdrop party! Code: {code}', 'Entra na minha sala do Earthdrop! Código: {code}', '¡Únete a mi sala de Earthdrop! Código: {code}', 'Заходи в мою комнату в Earthdrop! Код: {code}', '来加入我的 Earthdrop 房间！代码：{code}'],
+  'party.copied': ['Invite copied', 'Convite copiado', 'Invitación copiada', 'Приглашение скопировано', '邀请已复制'],
+  'party.codeIs': ['Party code: {code}', 'Código da sala: {code}', 'Código de la sala: {code}', 'Код комнаты: {code}', '房间代码：{code}'],
+  'party.players': ['Players', 'Jogadores', 'Jugadores', 'Игроки', '玩家'],
+  'party.mode': ['Game mode', 'Modo de jogo', 'Modo de juego', 'Режим игры', '游戏模式'],
+  'party.diff': ['Difficulty', 'Dificuldade', 'Dificultad', 'Сложность', '难度'],
+  'party.map': ['Map', 'Mapa', 'Mapa', 'Карта', '地图'],
+  'party.rounds': ['Rounds', 'Rondas', 'Rondas', 'Раунды', '回合数'],
+  'party.time': ['Time per round', 'Tempo por ronda', 'Tiempo por ronda', 'Время на раунд', '每回合时间'],
+  'time.0': ['No limit', 'Sem limite', 'Sin límite', 'Без ограничения', '不限时'],
+  'time.30': ['30 seconds', '30 segundos', '30 segundos', '30 секунд', '30 秒'],
+  'time.60': ['1 minute', '1 minuto', '1 minuto', '1 минута', '1 分钟'],
+  'time.120': ['2 minutes', '2 minutos', '2 minutos', '2 минуты', '2 分钟'],
+  'time.300': ['5 minutes', '5 minutos', '5 minutos', '5 минут', '5 分钟'],
+  'party.start': ['Start game', 'Começar jogo', 'Empezar partida', 'Начать игру', '开始游戏'],
+  'game.round': ['Round', 'Ronda', 'Ronda', 'Раунд', '回合'],
+  'game.score': ['Score', 'Pontos', 'Puntos', 'Очки', '得分'],
+  'game.time': ['Time', 'Tempo', 'Tiempo', 'Время', '时间'],
+  'game.backStart': ['Back to start', 'Voltar ao início', 'Volver al inicio', 'К началу', '回到起点'],
+  'game.backStartT': ['Go back to where you were dropped', 'Voltar ao sítio onde apareceste', 'Volver a donde apareciste', 'Вернуться туда, где ты появился', '回到你被投放的位置'],
+  'game.newSpot': ['New spot', 'Novo local', 'Nuevo lugar', 'Новое место', '换个地点'],
+  'game.newSpotT': ['Swap this spot for a new random one', 'Trocar este local por outro aleatório', 'Cambiar este lugar por otro al azar', 'Заменить это место другим случайным', '把这个地点换成另一个随机地点'],
+  'game.menu': ['Menu', 'Menu', 'Menú', 'Меню', '菜单'],
+  'game.endGame': ['End game', 'Terminar jogo', 'Terminar partida', 'Завершить игру', '结束游戏'],
+  'game.leave': ['Leave', 'Sair', 'Salir', 'Выйти', '离开'],
+  'game.mapAria': ['Guess map: click to place your pin', 'Mapa de palpites: clica para colocar o teu marcador', 'Mapa de respuesta: haz clic para poner tu marcador', 'Карта догадок: нажми, чтобы поставить метку', '猜测地图：点击放置你的标记'],
+  'game.bigger': ['Bigger map', 'Mapa maior', 'Mapa más grande', 'Больше карту', '放大地图'],
+  'game.smaller': ['Smaller map', 'Mapa menor', 'Mapa más pequeño', 'Меньше карту', '缩小地图'],
+  'game.sizeT': ['Bigger or smaller map', 'Mapa maior ou menor', 'Mapa más grande o más pequeño', 'Увеличить или уменьшить карту', '放大或缩小地图'],
+  'game.placePin': ['Place a pin', 'Coloca um marcador', 'Pon un marcador', 'Поставь метку', '放置标记'],
+  'game.pickCountry': ['Pick a country', 'Escolhe um país', 'Elige un país', 'Выбери страну', '选择一个国家'],
+  'game.guess': ['Guess', 'Adivinhar', 'Adivinar', 'Ответить', '提交猜测'],
+  'game.guessC': ['Guess: {c}', 'Adivinhar: {c}', 'Adivinar: {c}', 'Ответ: {c}', '猜测：{c}'],
+  'game.guessed': ['Guessed!', 'Feito!', '¡Hecho!', 'Готово!', '已提交！'],
+  'game.waitOne': ['Waiting for 1 player…', 'À espera de 1 jogador…', 'Esperando a 1 jugador…', 'Ждём 1 игрока…', '正在等待 1 名玩家…'],
+  'game.waitMany': ['Waiting for {n} players…', 'À espera de {n} jogadores…', 'Esperando a {n} jugadores…', 'Ждём игроков: {n}…', '正在等待 {n} 名玩家…'],
+  'game.timeUp': ['Time is up', 'Acabou o tempo', 'Se acabó el tiempo', 'Время вышло', '时间到'],
+  'game.finding': ['Finding a place on Earth…', 'A procurar um lugar na Terra…', 'Buscando un lugar en la Tierra…', 'Ищем место на Земле…', '正在寻找地球上的某个地方…'],
+  'game.findingIn': ['Finding a random spot in {map}…', 'A procurar um local aleatório em {map}…', 'Buscando un lugar al azar en {map}…', 'Ищем случайное место: {map}…', '正在{map}寻找随机地点…'],
+  'game.tryAgain': ['Try again', 'Tentar outra vez', 'Reintentar', 'Попробовать снова', '重试'],
+  'game.backSetup': ['Back to setup', 'Voltar às opções', 'Volver a las opciones', 'Назад к настройкам', '返回设置'],
+  'game.backParty': ['Back to party', 'Voltar à sala', 'Volver a la sala', 'Назад в комнату', '返回房间'],
+  'game.hostFail': ['The host could not find a place. Waiting for them to try again…', 'O anfitrião não encontrou um lugar. À espera que tente outra vez…', 'El anfitrión no encontró un lugar. Esperando a que lo intente de nuevo…', 'Хозяин не смог найти место. Ждём новую попытку…', '房主没有找到地点。正在等待其重试…'],
+  'game.whichCountry': ['Which country is this?', 'Que país é este?', '¿Qué país es este?', 'Что это за страна?', '这是哪个国家？'],
+  'game.hardMode': ['Hard mode', 'Modo difícil', 'Modo difícil', 'Сложный режим', '困难模式'],
+  'game.hasGuessed': ['{name} has guessed', '{name} já respondeu', '{name} ya respondió', '{name}: ответ дан', '{name} 已猜测'],
+  'game.guessedLeft': ['{name} guessed. {n} seconds left!', '{name} já respondeu. Faltam {n} segundos!', '{name} ya respondió. ¡Quedan {n} segundos!', '{name}: ответ дан. Осталось {n} с!', '{name} 已猜测。还剩 {n} 秒！'],
+  'game.bordersLoading': ['The country borders are still loading…', 'As fronteiras dos países ainda estão a carregar…', 'Las fronteras de los países aún se están cargando…', 'Границы стран ещё загружаются…', '国家边界仍在加载…'],
+  'game.bordersFail': ['Could not load the country borders. Check your connection.', 'Não foi possível carregar as fronteiras dos países. Verifica a tua ligação.', 'No se pudieron cargar las fronteras de los países. Revisa tu conexión.', 'Не удалось загрузить границы стран. Проверь подключение.', '无法加载国家边界。请检查网络连接。'],
+  'game.sea': ['That is the sea. Click on a country.', 'Isso é mar. Clica num país.', 'Eso es el mar. Haz clic en un país.', 'Это море. Нажми на страну.', '那是大海。请点击一个国家。'],
+  'res.somewhere': ['Somewhere on Earth', 'Algures na Terra', 'En algún lugar de la Tierra', 'Где-то на Земле', '地球上的某个地方'],
+  'res.pts': ['points', 'pontos', 'puntos', 'очков', '分'],
+  'res.roundOf': ['round {r} of {n}', 'ronda {r} de {n}', 'ronda {r} de {n}', 'раунд {r} из {n}', '第 {r} / {n} 回合'],
+  'res.noGuess': ['No guess this round.', 'Sem palpite nesta ronda.', 'Sin respuesta en esta ronda.', 'В этом раунде нет ответа.', '本回合没有猜测。'],
+  'res.right': ['Right country!', 'País certo!', '¡País correcto!', 'Верная страна!', '国家猜对了！'],
+  'res.itIs': ["It's {c}.", 'É {c}.', 'Es {c}.', 'Это {c}.', '是{c}。'],
+  'res.wrong': ['Wrong country.', 'País errado.', 'País incorrecto.', 'Не та страна.', '国家猜错了。'],
+  'res.youPicked': ['You picked {a}, it was {b}.', 'Escolheste {a}, a resposta era {b}.', 'Elegiste {a}, la respuesta era {b}.', 'Твой выбор: {a}, правильный ответ: {b}.', '你选了{a}，正确答案是{b}。'],
+  'res.away': ['Your guess was {d} away.', 'O teu palpite ficou a {d}.', 'Tu respuesta quedó a {d}.', 'Твоя догадка в {d} от цели.', '你的猜测相差 {d}。'],
+  'res.totalSoFar': ['total so far', 'total até agora', 'total hasta ahora', 'всего пока', '目前总分'],
+  'res.finalIn': ['Final results in', 'Resultados finais em', 'Resultados finales en', 'Итоги через', '最终结果倒计时'],
+  'res.nextIn': ['Next round in', 'Próxima ronda em', 'Siguiente ronda en', 'Следующий раунд через', '下一回合倒计时'],
+  'res.seeNow': ['See results now', 'Ver resultados já', 'Ver resultados ya', 'Смотреть итоги', '立即查看结果'],
+  'res.startNow': ['Start now', 'Começar já', 'Empezar ya', 'Начать сейчас', '立即开始'],
+  'res.openMaps': ['Open this spot in Google Maps', 'Abrir este local no Google Maps', 'Abrir este lugar en Google Maps', 'Открыть это место в Google Картах', '在 Google 地图中打开此地点'],
+  'fin.outOf': ['out of {max} points', 'de {max} pontos', 'de {max} puntos', 'из {max} очков', '/ {max} 分'],
+  'fin.noGuess': ['no guess', 'sem palpite', 'sin respuesta', 'нет ответа', '未猜测'],
+  'fin.rightC': ['right country', 'país certo', 'país correcto', 'верная страна', '国家正确'],
+  'fin.wrongC': ['wrong country', 'país errado', 'país incorrecto', 'не та страна', '国家错误'],
+  'fin.somewhere': ['Somewhere', 'Algures', 'En algún lugar', 'Где-то', '某处'],
+  'fin.pts': ['{n} pts', '{n} pts', '{n} pts', '{n} очк.', '{n} 分'],
+  'fin.you': [' (you)', ' (tu)', ' (tú)', ' (ты)', '（你）'],
+  'fin.over': ['Game over', 'Fim do jogo', 'Fin de la partida', 'Игра окончена', '游戏结束'],
+  'fin.youWin': ['You win!', 'Ganhaste!', '¡Has ganado!', 'Ты победил!', '你赢了！'],
+  'fin.wins': ['{name} wins!', '{name} ganha!', '¡{name} gana!', '{name} побеждает!', '{name} 获胜！'],
+  'fin.someone': ['Someone', 'Alguém', 'Alguien', 'Кто-то', '某人'],
+  'fin.again': ['Play again', 'Jogar outra vez', 'Jugar otra vez', 'Играть снова', '再玩一次'],
+  'fin.change': ['Change mode', 'Mudar de modo', 'Cambiar modo', 'Сменить режим', '更换模式'],
+  'fin.rounds': ['{n} rounds', '{n} rondas', '{n} rondas', 'Раундов: {n}', '{n} 回合'],
+  'fin.hostCan': ['The host can start another game from the party room.', 'O anfitrião pode começar outro jogo a partir da sala.', 'El anfitrión puede empezar otra partida desde la sala.', 'Хозяин может начать новую игру из комнаты.', '房主可以在房间里开始新的一局。'],
+  'u.m': ['m', 'm', 'm', 'м', '米'],
+  'u.km': ['km', 'km', 'km', 'км', '公里']
+};
+// The text for a key in the chosen language (English when a translation is missing), with {name} filled in.
+function tOpt(k, v) {
+  const r = STR[k];
+  if (!r) return undefined;
+  const s = r[LI] ? r[LI] : r[0];
+  return v ? s.replace(/\{(\w+)\}/g, (m, n) => n in v ? String(v[n]) : m) : s;
+}
+const t = (k, v) => { const s = tOpt(k, v); return s === undefined ? k : s; };
+// Country names in the chosen language, from the browser's own list. English names map to ISO codes:
+// the game's own names directly, the border file's names through its numeric ids.
+const NAME_ISO = Object.fromEntries(('United States:US,Canada:CA,Mexico:MX,Guatemala:GT,Costa Rica:CR,Panama:PA,Dominican Republic:DO,Puerto Rico:PR,Colombia:CO,Ecuador:EC,Peru:PE,Bolivia:BO,Brazil:BR,Paraguay:PY,Uruguay:UY,Argentina:AR,Chile:CL,United Kingdom:GB,Ireland:IE,Iceland:IS,France:FR,Spain:ES,Portugal:PT,Italy:IT,Germany:DE,Netherlands:NL,Belgium:BE,Switzerland:CH,Austria:AT,Denmark:DK,Norway:NO,Sweden:SE,Finland:FI,Estonia:EE,Latvia:LV,Lithuania:LT,Poland:PL,Czechia:CZ,Slovakia:SK,Hungary:HU,Slovenia:SI,Croatia:HR,Serbia:RS,Montenegro:ME,Albania:AL,North Macedonia:MK,Romania:RO,Bulgaria:BG,Greece:GR,Ukraine:UA,Russia:RU,Turkey:TR,Israel:IL,Jordan:JO,United Arab Emirates:AE,Qatar:QA,Oman:OM,Kazakhstan:KZ,Kyrgyzstan:KG,Mongolia:MN,India:IN,Sri Lanka:LK,Bangladesh:BD,Bhutan:BT,Thailand:TH,Cambodia:KH,Laos:LA,Vietnam:VN,Malaysia:MY,Singapore:SG,Indonesia:ID,Philippines:PH,Taiwan:TW,South Korea:KR,Japan:JP,Australia:AU,New Zealand:NZ,South Africa:ZA,Lesotho:LS,Eswatini:SZ,Botswana:BW,Namibia:NA,Kenya:KE,Uganda:UG,Rwanda:RW,Nigeria:NG,Ghana:GH,Senegal:SN,Tunisia:TN,Madagascar:MG,Egypt:EG,Tanzania:TZ,Hong Kong:HK,Kosovo:XK').split(',').map(s => s.split(':')));
+const NUM_ISO = Object.fromEntries('716ZW,894ZM,887YE,704VN,862VE,336VA,548VU,860UZ,858UY,583FM,584MH,580MP,850VI,316GU,016AS,630PR,840US,239GS,086IO,654SH,612PN,660AI,238FK,136KY,060BM,092VG,796TC,500MS,832JE,831GG,833IM,826GB,784AE,804UA,800UG,795TM,792TR,788TN,780TT,776TO,768TG,626TL,764TH,834TZ,762TJ,158TW,760SY,756CH,752SE,748SZ,740SR,728SS,729SD,144LK,724ES,410KR,710ZA,706SO,090SB,703SK,705SI,702SG,694SL,690SC,688RS,686SN,682SA,678ST,674SM,882WS,670VC,662LC,659KN,646RW,643RU,642RO,634QA,620PT,616PL,608PH,604PE,600PY,598PG,591PA,585PW,586PK,512OM,578NO,408KP,566NG,562NE,558NI,554NZ,570NU,184CK,528NL,533AW,531CW,524NP,520NR,516NA,508MZ,504MA,732EH,499ME,496MN,498MD,492MC,484MX,480MU,478MR,470MT,466ML,462MV,458MY,454MW,450MG,807MK,442LU,440LT,438LI,434LY,430LR,426LS,422LB,428LV,418LA,417KG,414KW,296KI,404KE,398KZ,400JO,392JP,388JM,380IT,376IL,275PS,372IE,368IQ,364IR,360ID,356IN,352IS,348HU,340HN,332HT,328GY,624GW,324GN,320GT,308GD,300GR,288GH,276DE,268GE,270GM,266GA,250FR,666PM,876WF,663MF,652BL,258PF,540NC,260TF,248AX,246FI,242FJ,231ET,233EE,232ER,226GQ,222SV,818EG,218EC,214DO,212DM,262DJ,304GL,234FO,208DK,203CZ,196CY,192CU,191HR,384CI,188CR,180CD,178CG,174KM,170CO,156CN,446MO,344HK,152CL,148TD,140CF,132CV,124CA,120CM,116KH,104MM,108BI,854BF,100BG,096BN,076BR,072BW,070BA,068BO,064BT,204BJ,084BZ,056BE,112BY,052BB,050BD,048BH,044BS,031AZ,040AT,036AU,334HM,574NF,051AM,032AR,028AG,024AO,020AD,012DZ,008AL,004AF,010AQ,534SX'.split(',').map(s => [s.slice(0, 3), s.slice(3)]));
+let regionNames = null;
+function regionName(code) {
+  try {
+    if (!regionNames || regionNames.l !== lang) regionNames = { l: lang, d: new Intl.DisplayNames([locale()], { type: 'region' }) };
+    const n = regionNames.d.of(String(code).toUpperCase());
+    return n && n.toUpperCase() !== String(code).toUpperCase() ? n : null;
+  } catch { return null; }
+}
+let countryIds = {}; // border-file name -> numeric id, filled once the borders are loaded
+function countryLabel(n) {
+  if (!n) return n || '';
+  const iso = NAME_ISO[n] || NUM_ISO[countryIds[n]];
+  return (iso && regionName(iso)) || n;
+}
+// A revealed place's country: by its ISO code when the lookup gave one, else by its English name.
+const placeCountry = p => !p ? '' : (p.code && regionName(p.code)) || countryLabel(p.country);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -522,8 +844,8 @@ function bearing(a1, o1, a2, o2) {
   const x = Math.cos(rad(a1)) * Math.sin(rad(a2)) - Math.sin(rad(a1)) * Math.cos(rad(a2)) * Math.cos(rad(o2 - o1));
   return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 }
-const fmtKm = d => d < 1 ? `${Math.round(d * 1000)} m` : d < 10 ? `${d.toFixed(1)} km` : `${Math.round(d).toLocaleString('en-US')} km`;
-const fmtN = n => Math.round(n).toLocaleString('en-US');
+const fmtKm = d => d < 1 ? `${Math.round(d * 1000)} ${t('u.m')}` : d < 10 ? `${d.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ${t('u.km')}` : `${Math.round(d).toLocaleString(locale())} ${t('u.km')}`;
+const fmtN = n => Math.round(n).toLocaleString(locale());
 let toastT = null;
 function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 function loadScript(src) {
@@ -592,6 +914,7 @@ const AREAS = [
   ['Madagascar','af',1,-25.6,43.2,-11.9,50.5]
 ];
 const REGIONS = { eu: 'Europe', am: 'The Americas', as: 'Asia', af: 'Africa', oc: 'Oceania' };
+for (const k of Object.keys(REGIONS)) Object.defineProperty(REGIONS, k, { get: () => t('reg.' + k), enumerable: true });
 // Regions and cities of Portugal, picked in the map menu as 'p:<id>'. Boxes: [weight, south, west, north, east], kept inside the border.
 const PT_MAPS = [
   { id: 'norte', name: 'Norte', sub: 'Porto, Braga, Douro', boxes: [[0.35,41.10,-8.70,41.25,-8.50], [0.15,41.25,-8.75,41.40,-8.30], [0.2,41.40,-8.80,41.85,-8.20], [0.05,41.85,-8.75,42.00,-8.35], [0.1,40.90,-8.66,41.10,-8.35], [0.1,41.00,-8.50,41.40,-8.00], [0.15,41.00,-8.00,41.80,-7.00], [0.05,41.30,-7.00,41.90,-6.50]] },
@@ -616,6 +939,11 @@ const PT_MAPS = [
   { id: 'peniche', name: 'Peniche', city: true, boxes: [[1,39.343,-9.415,39.385,-9.33]] },
   { id: 'funchal', name: 'Funchal', city: true, boxes: [[1,32.635,-16.96,32.68,-16.86]] }
 ];
+for (const m of PT_MAPS) { // names shown in the chosen language
+  const name = m.name, sub = m.sub;
+  Object.defineProperty(m, 'name', { get: () => tOpt('pt.' + m.id) || name, enumerable: true });
+  if (sub) Object.defineProperty(m, 'sub', { get: () => tOpt('pt.' + m.id + '.sub') || sub, enumerable: true });
+}
 // [name, country, region, lat, lng, tier, view]
 // tier 1: places nearly everyone on Earth knows (whole world and region maps).
 // tier 2: the best-known places of one country (used when that country is picked).
@@ -883,12 +1211,15 @@ const MODES = [
   { id: 'stadium', name: 'Stadiums', desc: 'Football grounds big and small', icon: 'stadium', hint: 'You are next to a stadium', what: 'stadium', loading: 'Looking for a stadium…', radius: 250, pitch: 4 },
   { id: 'fuel', name: 'Gas stations', desc: 'Fill up the tank, then guess', icon: 'fuel', hint: "You're at a gas station", what: 'gas station', loading: 'Looking for a gas station…', radius: 70, pitch: 0 }
 ];
+// Shown texts come from STR in the chosen language ('a' is the "A landfill" line on the results).
+for (const m of MODES) for (const f of ['name', 'desc', 'hint', 'loading', 'a']) Object.defineProperty(m, f, { get: () => tOpt(`mode.${m.id}.${f}`), enumerable: true, configurable: true });
 const modeOf = id => MODES.find(m => m.id === id) || MODES[0];
 const DIFFS = [
   { id: 'easy', name: 'Easy', desc: 'Just pick the right country', color: '#2ec27e' },
   { id: 'medium', name: 'Medium', desc: 'Pin the spot: busier streets, kinder scoring', color: '#f5b700' },
   { id: 'hard', name: 'Hard', desc: 'Remote spots, you start facing away, tougher scoring', color: '#ff4d4f' }
 ];
+for (const d of DIFFS) for (const f of ['name', 'desc']) Object.defineProperty(d, f, { get: () => t(`diff.${d.id}.${f}`), enumerable: true });
 const diffOf = id => DIFFS.find(d => d.id === id) || DIFFS[1];
 const COLORS = ['#ff5a3c', '#3d8bff', '#2ec27e', '#f5b700', '#a970ff', '#ff4fa3', '#14c2b8', '#ff9f1c', '#9bd13b', '#6b7bff'];
 const safeColor = c => COLORS.includes(c) ? c : COLORS[1];
@@ -902,7 +1233,7 @@ const AUTO_NEXT = 8, MAX_PLAYERS = 8;
 const countries = [...new Set(AREAS.map(a => a[0]))].sort();
 const ptMap = v => PT_MAPS.find(m => 'p:' + m.id === v);
 const validMap = v => typeof v === 'string' && (v === 'world' || (v.startsWith('r:') && v.slice(2) in REGIONS) || (v.startsWith('c:') && countries.includes(v.slice(2))) || !!ptMap(v));
-const mapName = v => v === 'world' ? 'Whole world' : v.startsWith('r:') ? REGIONS[v.slice(2)] : v.startsWith('p:') ? (ptMap(v) ? ptMap(v).name + ', Portugal' : 'Portugal') : v.slice(2);
+const mapName = v => v === 'world' ? t('map.world') : v.startsWith('r:') ? REGIONS[v.slice(2)] : v.startsWith('p:') ? (ptMap(v) ? ptMap(v).name + ', ' + countryLabel('Portugal') : countryLabel('Portugal')) : countryLabel(v.slice(2));
 function poolFor(v) {
   if (v === 'world') return AREAS;
   if (v.startsWith('p:')) { const m = ptMap(v); return m ? m.boxes.map(b => ['Portugal', 'eu', ...b]) : AREAS.filter(a => a[0] === 'Portugal'); }
@@ -978,9 +1309,10 @@ const AUTO = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColo
 function renderThemeCtl() {
   const light = Theme.get() === 'light', auto = Theme.pref() === 'auto';
   for (const slot of document.querySelectorAll('.themeSlot')) {
-    slot.innerHTML = `<div class="themeCtl" role="group" aria-label="Theme">
-      <button type="button" class="ghost sm" data-theme-flip title="Switch to ${light ? 'dark' : 'light'} mode">${light ? MOON : SUN}<span>${light ? 'Dark' : 'Light'}</span></button>
-      <button type="button" class="ghost sm" data-theme-auto aria-pressed="${auto}" title="${auto ? 'On: follows your device and switches light/dark by itself' : 'Follow your device and switch light/dark by itself'}">${AUTO}<span>Auto</span></button>
+    slot.innerHTML = `<div class="themeCtl" role="group" aria-label="${esc(t('theme.label'))}">
+      <select class="langSel" data-lang aria-label="${esc(t('lang.label'))}" title="${esc(t('lang.label'))}">${LANGS.map(l => `<option value="${l[0]}"${l[0] === lang ? ' selected' : ''}>${l[1]}</option>`).join('')}</select>
+      <button type="button" class="ghost sm" data-theme-flip title="${esc(t(light ? 'theme.toDark' : 'theme.toLight'))}">${light ? MOON : SUN}<span>${esc(t(light ? 'theme.dark' : 'theme.light'))}</span></button>
+      <button type="button" class="ghost sm" data-theme-auto aria-pressed="${auto}" title="${esc(t(auto ? 'theme.autoOn' : 'theme.autoOff'))}">${AUTO}<span>${esc(t('theme.auto'))}</span></button>
     </div>`;
   }
 }
@@ -988,6 +1320,30 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-theme-flip]')) Theme.set(Theme.get() === 'light' ? 'dark' : 'light');
   else if (e.target.closest('[data-theme-auto]')) Theme.set(Theme.pref() === 'auto' ? Theme.get() : 'auto');
 });
+document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-lang]')) setLang(e.target.value); });
+// Texts written in the page itself carry data-i18n (text), data-i18n-title and data-i18n-aria (aria-label).
+function applyStatic() {
+  document.documentElement.lang = locale();
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
+  for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+}
+// Switching language redraws whatever is on screen. Places already revealed keep the language they were shown in.
+function setLang(l) {
+  const i = LANGS.findIndex(x => x[0] === l);
+  if (i < 0 || l === lang) return;
+  lang = l;
+  LI = i;
+  store.set('lang', l);
+  applyStatic();
+  renderThemeCtl();
+  buildMenus();
+  if (current === 'lobby') { $('createBtn').textContent = t($('createBtn').disabled ? 'lobby.creating' : 'lobby.create'); $('joinBtn').textContent = t($('joinBtn').disabled ? 'lobby.joining' : 'lobby.join'); }
+  if (current === 'party') renderParty();
+  if (current === 'game') { hud(); updateGuessBtn(); }
+  $('sizeBtn').textContent = t($('guessBox').classList.contains('big') ? 'game.smaller' : 'game.bigger');
+  if (!$('profileModal').hidden) { $('avStyle').innerHTML = avStyleOptions(); $('avStyle').value = draft && draft.avatar && draft.avatar.kind === 'dice' ? draft.avatar.style : $('avStyle').value; renderAvatars(); renderSwatches(); }
+}
 window.addEventListener('themechange', () => {
   const want = Theme.get() === 'light' ? 'light' : 'dark';
   if (bgTiles.__style !== want) { bg.removeLayer(bgTiles); bgTiles = tiles(want).addTo(bg); bgTiles.__style = want; }
@@ -1024,21 +1380,21 @@ function finishLogin(profile) {
   me = profile;
   saveMe();
   toLobby();
-  if (first) openProfile('Make it yours');
+  if (first) openProfile(t('prof.first'));
 }
 $('guestBtn').onclick = () => finishLogin(newProfile('guest'));
 $('emailBtn').onclick = () => { $('emailForm').hidden = !$('emailForm').hidden; if (!$('emailForm').hidden) $('emailIn').focus(); };
 $('emailForm').onsubmit = e => {
   e.preventDefault();
   const email = $('emailIn').value.trim(), nick = $('emailNick').value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('loginMsg', 'That email address does not look right.');
-  if (!nick) return say('loginMsg', 'Pick a nickname.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('loginMsg', t('login.badEmail'));
+  if (!nick) return say('loginMsg', t('login.noNick'));
   finishLogin(newProfile('email', { email, name: nick }));
 };
 $('googleBtn').onclick = () => {
-  if (!cfg.googleClientId) return say('loginMsg', 'Google sign-in is not set up for this copy of the game yet. Add a Google OAuth client ID under Setup, or continue with email or as a guest.');
-  if (!webOrigin) return say('loginMsg', 'Google sign-in only works when the game is opened from a web address (http://localhost or your own site), not straight from a file.');
-  say('loginMsg', 'Google sign-in could not start. Check the client ID under Setup.');
+  if (!cfg.googleClientId) return say('loginMsg', t('login.gNoId'));
+  if (!webOrigin) return say('loginMsg', t('login.gFile'));
+  say('loginMsg', t('login.gFail'));
 };
 async function setupGoogleButton() {
   if (!cfg.googleClientId || !webOrigin) return;
@@ -1053,12 +1409,12 @@ async function setupGoogleButton() {
     });
     const slot = $('googleSlot');
     slot.replaceChildren();
-    google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(392, slot.clientWidth || 360) });
+    google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(392, slot.clientWidth || 360), locale: LANGS[LI][3] });
   } catch { /* the fallback button stays and explains */ }
 }
 $('appleBtn').onclick = async () => {
-  if (!cfg.appleClientId || !cfg.appleRedirect) return say('loginMsg', 'Sign in with Apple is not set up for this copy of the game yet. Add your Apple Services ID and return URL under Setup, or continue with email or as a guest.');
-  if (location.protocol !== 'https:') return say('loginMsg', 'Sign in with Apple only works on an https web address that you registered with Apple.');
+  if (!cfg.appleClientId || !cfg.appleRedirect) return say('loginMsg', t('login.aNoId'));
+  if (location.protocol !== 'https:') return say('loginMsg', t('login.aHttps'));
   try {
     if (!window.AppleID) await loadScript('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js');
     AppleID.auth.init({ clientId: cfg.appleClientId, scope: 'name email', redirectURI: cfg.appleRedirect, usePopup: true });
@@ -1068,7 +1424,7 @@ $('appleBtn').onclick = async () => {
     finishLogin(newProfile('apple', { name: first, email: p.email }));
   } catch (e) {
     if (e && e.error === 'popup_closed_by_user') return;
-    say('loginMsg', 'Apple sign-in did not finish. Check the Services ID and return URL under Setup.');
+    say('loginMsg', t('login.aFail'));
   }
 };
 function signOut() {
@@ -1097,13 +1453,14 @@ $('setupForm').onsubmit = e => {
   cfg = { mapsKey: $('cfgMaps').value.trim(), googleClientId: $('cfgGoogle').value.trim(), appleClientId: $('cfgApple').value.trim(), appleRedirect: $('cfgAppleUrl').value.trim() };
   store.set('config', cfg);
   $('setupModal').hidden = true;
-  if (before !== JSON.stringify(cfg)) { toast('Saved. Reloading to apply…'); setTimeout(() => location.reload(), 900); }
+  if (before !== JSON.stringify(cfg)) { toast(t('set.saved')); setTimeout(() => location.reload(), 900); }
 };
 
 // ================= profile modal =================
 let draft = null, avOptions = [];
-$('avStyle').innerHTML = AVATAR_STYLES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
-function openProfile(title = 'Your profile') {
+const avStyleOptions = () => AVATAR_STYLES.map(([v, l]) => `<option value="${v}">${esc(tOpt('av.' + v) || l)}</option>`).join('');
+$('avStyle').innerHTML = avStyleOptions();
+function openProfile(title = t('prof.title')) {
   const inParty = P && P.players.find(p => p.id === myId); // the host may have given you another color
   draft = { name: me.name, avatar: me.avatar, color: inParty ? inParty.color : me.color };
   $('pmTitle').textContent = title;
@@ -1123,13 +1480,13 @@ function genAvatars(keep) {
 const sameAv = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function renderAvatars() {
   const p = { name: $('nickIn').value || draft.name, color: draft.color };
-  $('avGrid').innerHTML = avOptions.map((a, i) => `<button type="button" class="avopt ${sameAv(a, draft.avatar) ? 'sel' : ''}" data-i="${i}" aria-label="Picture ${i + 1}" aria-pressed="${sameAv(a, draft.avatar)}">${avatarHTML({ ...p, avatar: a })}</button>`).join('');
+  $('avGrid').innerHTML = avOptions.map((a, i) => `<button type="button" class="avopt ${sameAv(a, draft.avatar) ? 'sel' : ''}" data-i="${i}" aria-label="${esc(t('prof.picN', { n: i + 1 }))}" aria-pressed="${sameAv(a, draft.avatar)}">${avatarHTML({ ...p, avatar: a })}</button>`).join('');
   $('pvAv').innerHTML = avatarHTML({ ...p, avatar: draft.avatar }, 'xl');
 }
 function takenColors() { return P ? P.players.filter(p => p.id !== myId).map(p => p.color) : []; }
 function renderSwatches() {
   const taken = takenColors();
-  $('swatches').innerHTML = COLORS.map(c => `<button type="button" class="sw" style="--c:${c}" data-c="${c}" aria-label="Color ${c}" aria-pressed="${c === draft.color}" ${taken.includes(c) ? 'disabled title="Taken by another player"' : ''}></button>`).join('');
+  $('swatches').innerHTML = COLORS.map(c => `<button type="button" class="sw" style="--c:${c}" data-c="${c}" aria-label="${esc(t('prof.colorN', { c }))}" aria-pressed="${c === draft.color}" ${taken.includes(c) ? `disabled title="${esc(t('prof.taken'))}"` : ''}></button>`).join('');
 }
 $('avGrid').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; draft.avatar = avOptions[+b.dataset.i]; renderAvatars(); };
 $('avStyle').onchange = () => genAvatars(false);
@@ -1149,7 +1506,7 @@ $('photoIn').onchange = async () => {
     avOptions.unshift(draft.avatar);
     avOptions = avOptions.slice(0, 12);
     renderAvatars();
-  } catch { toast('That picture could not be opened.'); }
+  } catch { toast(t('prof.badPic')); }
 };
 $('pmCancel').onclick = () => { $('profileModal').hidden = true; };
 $('profileForm').onsubmit = e => {
@@ -1174,31 +1531,30 @@ function toLobby(msg) {
   renderMe();
   say('lobbyMsg', msg || '');
   $('createBtn').disabled = $('joinBtn').disabled = false;
-  $('createBtn').textContent = 'Create party';
-  $('joinBtn').textContent = 'Join';
+  $('createBtn').textContent = t('lobby.create');
+  $('joinBtn').textContent = t('lobby.join');
 }
 $('icoCreate').innerHTML = icon('users');
 $('icoJoin').innerHTML = icon('join');
-$('modeStrip').innerHTML = `<p>${MODES.length} ways to play</p>` + MODES.map(m => `<span class="mchip">${icon(m.icon)}${esc(m.name)}</span>`).join('');
 $('meBtn').onclick = () => openProfile();
 $('signOutBtn').onclick = signOut;
 $('createBtn').onclick = async () => {
   $('createBtn').disabled = true;
-  $('createBtn').textContent = 'Creating…';
+  $('createBtn').textContent = t('lobby.creating');
   say('lobbyMsg', '');
   try { await createParty(); }
-  catch (e) { toLobby(e.message || 'Could not create a party.'); }
+  catch (e) { toLobby(e.message || t('lobby.createFail')); }
 };
 $('joinCode').oninput = () => { $('joinCode').value = $('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
 $('joinForm').onsubmit = async e => {
   e.preventDefault();
   const code = $('joinCode').value.trim().toUpperCase();
-  if (code.length !== 6) return say('lobbyMsg', 'Party codes have 6 characters.');
+  if (code.length !== 6) return say('lobbyMsg', t('lobby.codeLen'));
   $('joinBtn').disabled = true;
-  $('joinBtn').textContent = 'Joining…';
+  $('joinBtn').textContent = t('lobby.joining');
   say('lobbyMsg', '');
   try { await joinParty(code); }
-  catch (err) { toLobby(err.message || 'Could not join that party.'); }
+  catch (err) { toLobby(err.message || t('lobby.joinFail')); }
 };
 $('soloBtn').onclick = startSolo;
 
@@ -1208,13 +1564,13 @@ function freshNet() { return { peer: null, host: false, solo: false, conns: new 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 const peerIdFor = code => 'earthdrop-party-' + code;
-function needPeer() { if (!window.Peer) throw new Error('Multiplayer could not load. Check your connection, or play solo.'); }
+function needPeer() { if (!window.Peer) throw new Error(t('net.noPeer')); }
 function openPeer(id) {
   return new Promise((res, rej) => {
     const peer = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
-    const t = setTimeout(() => { peer.destroy(); rej(new Error('The party server did not answer. Check your connection and try again.')); }, 15000);
-    peer.once('open', () => { clearTimeout(t); res(peer); });
-    peer.once('error', e => { clearTimeout(t); peer.destroy(); rej(e); });
+    const tm = setTimeout(() => { peer.destroy(); rej(new Error(t('net.noAnswer'))); }, 15000);
+    peer.once('open', () => { clearTimeout(tm); res(peer); });
+    peer.once('error', e => { clearTimeout(tm); peer.destroy(); rej(e); });
   });
 }
 async function createParty() {
@@ -1223,7 +1579,7 @@ async function createParty() {
     const code = newCode();
     let peer;
     try { peer = await openPeer(peerIdFor(code)); }
-    catch (e) { if (e && e.type === 'unavailable-id') continue; throw new Error(e && e.message && !e.type ? e.message : 'Could not reach the party server. Check your connection and try again.'); }
+    catch (e) { if (e && e.type === 'unavailable-id') continue; throw new Error(e && e.message && !e.type ? e.message : t('net.unreach')); }
     leaveNet();
     Net = freshNet();
     Net.peer = peer;
@@ -1240,13 +1596,13 @@ async function createParty() {
     enterParty();
     return;
   }
-  throw new Error('Could not create a party code. Try again.');
+  throw new Error(t('net.noCode'));
 }
 async function joinParty(code) {
   needPeer();
   let peer;
   try { peer = await openPeer(null); }
-  catch { throw new Error('Could not reach the party server. Check your connection and try again.'); }
+  catch { throw new Error(t('net.unreach')); }
   leaveNet();
   Net = freshNet();
   Net.peer = peer;
@@ -1254,16 +1610,16 @@ async function joinParty(code) {
   myId = peer.id;
   await new Promise((res, rej) => {
     let done = false;
-    const fail = msg => { if (done) return; done = true; clearTimeout(t); leaveNet(); rej(new Error(msg)); };
-    const t = setTimeout(() => fail('Could not reach that party. Check the code and try again.'), 15000);
-    peer.on('error', e => { if (e.type === 'peer-unavailable') fail(`No party found with code ${code}.`); });
+    const fail = msg => { if (done) return; done = true; clearTimeout(tm); leaveNet(); rej(new Error(msg)); };
+    const tm = setTimeout(() => fail(t('net.noParty')), 15000);
+    peer.on('error', e => { if (e.type === 'peer-unavailable') fail(t('net.notFound', { code })); });
     const conn = peer.connect(peerIdFor(code), { reliable: true });
     conn.on('open', () => { Net.hostConn = conn; conn.send({ t: 'hello', player: publicMe() }); });
     conn.on('data', msg => {
-      if (!done && msg && (msg.t === 'party' || msg.t === 'reject')) { done = true; clearTimeout(t); res(); }
+      if (!done && msg && (msg.t === 'party' || msg.t === 'reject')) { done = true; clearTimeout(tm); res(); }
       onHostMsg(msg);
     });
-    conn.on('close', () => { if (!done) fail('The party closed the connection.'); else if (Net.hostConn === conn) hostGone(); });
+    conn.on('close', () => { if (!done) fail(t('net.closedConn')); else if (Net.hostConn === conn) hostGone(); });
   });
 }
 function startSolo() {
@@ -1291,7 +1647,7 @@ function hostGone() {
   leaveNet();
   P = null;
   clearRound();
-  toLobby('The party was closed by the host.');
+  toLobby(t('net.hostClosed'));
 }
 function leaveParty() {
   leaveNet();
@@ -1311,7 +1667,7 @@ function broadcast(msg) {
 const sendParty = () => broadcast({ t: 'party', party: P });
 function cleanPlayer(p, id) {
   p = p || {};
-  return { id, name: String(p.name || 'Player').trim().slice(0, 20) || 'Player', avatar: cleanAvatar(p.avatar), color: safeColor(p.color) };
+  return { id, name: String(p.name || t('player')).trim().slice(0, 20) || t('player'), avatar: cleanAvatar(p.avatar), color: safeColor(p.color) };
 }
 
 // ----- host side -----
@@ -1319,8 +1675,9 @@ function hostHandle(conn, msg) {
   if (!P || !msg || typeof msg !== 'object') return;
   const from = conn ? conn.peer : myId;
   if (msg.t === 'hello' && conn) {
-    if (P.phase === 'game') { conn.send({ t: 'reject', reason: 'That party is in the middle of a game. Ask the host to let you in after this one.' }); return; }
-    if (P.players.length >= MAX_PLAYERS && !P.players.some(p => p.id === from)) { conn.send({ t: 'reject', reason: 'That party is full.' }); return; }
+    // texts that travel to other players are sent as keys, so each player reads them in their own language
+    if (P.phase === 'game') { conn.send({ t: 'reject', k: 'net.rejGame', reason: STR['net.rejGame'][0] }); return; }
+    if (P.players.length >= MAX_PLAYERS && !P.players.some(p => p.id === from)) { conn.send({ t: 'reject', k: 'net.rejFull', reason: STR['net.rejFull'][0] }); return; }
     Net.conns.set(from, conn);
     const pl = cleanPlayer(msg.player, from);
     if (P.players.some(p => p.id !== from && p.color === pl.color)) pl.color = COLORS.find(c => !P.players.some(p => p.color === c)) || pl.color;
@@ -1328,7 +1685,7 @@ function hostHandle(conn, msg) {
     P.players = known ? P.players.map(p => p.id === from ? pl : p) : [...P.players, pl];
     sendParty();
     if (partyPre && partyPre.spot) conn.send({ t: 'pre', spot: spotPayload(partyPre.spot) });
-    if (!known) broadcast({ t: 'note', text: `${pl.name} joined the party` });
+    if (!known) broadcast({ t: 'note', k: 'note.joined', name: pl.name, text: `${pl.name} joined the party` });
   } else if (msg.t === 'profile') {
     const old = P.players.find(p => p.id === from);
     if (!old) return;
@@ -1346,14 +1703,14 @@ function dropPlayer(id) {
   if (!p) return;
   P.players = P.players.filter(x => x.id !== id);
   sendParty();
-  broadcast({ t: 'note', text: `${p.name} left` });
+  broadcast({ t: 'note', k: 'note.left', name: p.name, text: `${p.name} left` });
   if (H && H.spot && H.ended !== H.round && activePlayers().every(q => H.guesses[q.id])) hostEndRound();
 }
 function setSetting(k, v) {
   if (!Net.host || !P || P.phase !== 'party') return;
   P.settings[k] = v;
   if (k === 'map' && !modeOk(P.settings.mode, v)) {
-    toast(`${modeOf(P.settings.mode).name} can't be played on ${mapName(v)}, so it's Classic now`);
+    toast(t('party.modeSwitched', { mode: modeOf(P.settings.mode).name, map: mapName(v) }));
     P.settings.mode = 'classic';
   }
   partySettings = { ...P.settings };
@@ -1369,13 +1726,13 @@ function loadGoogle() {
   if (gm) return gm;
   loadedKey = cfg.mapsKey || null;
   gm = new Promise((res, rej) => {
-    const t = setTimeout(() => rej(new Error('Google Maps took too long to load. Check your connection.')), 20000);
-    window.__earthdropInit = () => { clearTimeout(t); res(); };
-    window.gm_authFailure = () => { if (!loadedKey) return; authFailed = true; toast('Google rejected the Maps API key in Settings. Using the free view instead.'); };
+    const tm = setTimeout(() => rej(new Error(t('gm.slow'))), 20000);
+    window.__earthdropInit = () => { clearTimeout(tm); res(); };
+    window.gm_authFailure = () => { if (!loadedKey) return; authFailed = true; toast(t('gm.badKey')); };
     const s = document.createElement('script');
     s.async = true;
-    s.src = 'https://maps.googleapis.com/maps/api/js?v=weekly&language=en&loading=async&callback=__earthdropInit' + (loadedKey ? '&key=' + encodeURIComponent(loadedKey) : '');
-    s.onerror = () => { clearTimeout(t); rej(new Error('Could not reach Google Maps. Check your connection.')); };
+    s.src = 'https://maps.googleapis.com/maps/api/js?v=weekly&language=' + LANGS[LI][3] + '&loading=async&callback=__earthdropInit' + (loadedKey ? '&key=' + encodeURIComponent(loadedKey) : '');
+    s.onerror = () => { clearTimeout(tm); rej(new Error(t('gm.unreach'))); };
     document.head.appendChild(s);
   });
   gm.catch(() => { gm = null; });
@@ -1429,7 +1786,7 @@ async function classicSpot(pool, margin, hard, medium) {
     }));
     if (p) return { ...p, heading: Math.random() * 360, pitch: 0 };
   }
-  throw new Error('Could not find Street View coverage right now. Check your connection and try again.');
+  throw new Error(t('gm.noCover'));
 }
 // Places never run out. Once every place of a map was shown, they all come back (a new cycle, shuffled again).
 // If Google finds nothing, the search widens, and as a last resort any Street View inside the map is used.
@@ -1495,7 +1852,7 @@ function fixSettings(s) {
 }
 async function poiSpot(mode, map, hard) {
   const list = poisFor(mode, map);
-  if (!list.length) throw new Error('This mode has no places loaded.');
+  if (!list.length) throw new Error(t('gm.noPlaces'));
   const keyOf = p => p.lat + ',' + p.lng;
   let fresh = list.filter(p => !usedPoi.has(keyOf(p)));
   if (!fresh.length) { for (const p of list) usedPoi.delete(keyOf(p)); fresh = list.slice(); cycledLists.add(mode.id + '|' + map); } // every place was shown: start a new cycle
@@ -1527,7 +1884,7 @@ async function findSpot(st) {
   used.add(s.pano);
   return s;
 }
-const embedUrl = s => `https://maps.google.com/maps?layer=c&panoid=${encodeURIComponent(s.pano)}&cbll=${s.lat},${s.lng}&cbp=12,${Math.round(s.heading)},0,0,${Math.round(-(s.pitch || 0))}&output=svembed&hl=en`;
+const embedUrl = s => `https://maps.google.com/maps?layer=c&panoid=${encodeURIComponent(s.pano)}&cbll=${s.lat},${s.lng}&cbp=12,${Math.round(s.heading)},0,0,${Math.round(-(s.pitch || 0))}&output=svembed&hl=${LANGS[LI][3]}`;
 // The free embed keeps drawing for a few seconds after its page loads, so the next round's view
 // is loaded early in a second frame under the current one and swapped in when the round starts.
 const EMBED_SETTLE = 4000;
@@ -1593,8 +1950,9 @@ async function placeName(s) {
     const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${s.lat}&longitude=${s.lng}&localityLanguage=en`, { signal: ctrl.signal });
     const j = await r.json();
     const parts = [...new Set([j.city || j.locality, j.principalSubdivision].filter(Boolean))];
-    return { country: String(j.countryName || '').replace(/ \(the\)$/, ''), detail: parts.join(', ') || s.desc };
-  } catch { return { country: '', detail: s.desc }; }
+    // the country stays in English (Easy compares it); each player shows it in their own language by its code
+    return { country: String(j.countryName || '').replace(/ \(the\)$/, ''), code: /^[A-Z]{2}$/.test(j.countryCode || '') ? j.countryCode : '', detail: parts.join(', ') || s.desc };
+  } catch { return { country: '', code: '', detail: s.desc }; }
 }
 
 // ================= maps =================
@@ -1631,7 +1989,7 @@ function loadCountries() {
     if (!window.topojson) await loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js');
     let topo = null;
     for (const u of COUNTRY_URLS) { try { const r = await fetch(u); if (r.ok) { topo = await r.json(); break; } } catch {} }
-    if (!topo) throw new Error('Could not load the country borders.');
+    if (!topo) throw new Error(t('gm.noBorders'));
     const fc = topojson.feature(topo, topo.objects.countries);
     COUNTRIES = fc.features.filter(f => f.geometry && f.properties && f.properties.name && f.properties.name !== 'Antarctica').map(f => {
       const g = f.geometry;
@@ -1639,6 +1997,7 @@ function loadCountries() {
       let s = 90, w = 540, n = -90, e = -540;
       for (const p of polys) for (const [x, y] of p[0]) { if (y < s) s = y; if (y > n) n = y; if (x < w) w = x; if (x > e) e = x; }
       const name = String(f.properties.name);
+      if (f.id != null) countryIds[name] = String(f.id);
       return { name, polys, bbox: [s, w, n, e], feature: { type: 'Feature', properties: { name }, geometry: { type: 'MultiPolygon', coordinates: polys } } };
     }).filter(c => c.polys.length);
     return COUNTRIES;
@@ -1698,13 +2057,24 @@ loadCountries().then(list => {
 const shadeCountry = (c, color, layer, op = 0.45, dx = 0) => L.geoJSON(shifted(c.feature, dx), { interactive: false, style: () => ({ color, weight: 2, opacity: 0.9, fillColor: color, fillOpacity: op }) }).addTo(layer);
 
 // ================= party room =================
-const playerById = id => (P && P.players.find(p => p.id === id)) || { id, name: 'Player', color: COLORS[1] };
+const playerById = id => (P && P.players.find(p => p.id === id)) || { id, name: t('player'), color: COLORS[1] };
 const ptOptions = city => PT_MAPS.filter(m => !!m.city === city).map(m => `<option value="p:${m.id}">${esc(m.name)}${m.sub ? ` (${esc(m.sub)})` : ''}</option>`).join('');
-$('mapSel').innerHTML = `<option value="world">Whole world</option>
-  <optgroup label="Continents">${Object.entries(REGIONS).map(([k, v]) => `<option value="r:${k}">${v}</option>`).join('')}</optgroup>
-  <optgroup label="Portugal: regions"><option value="c:Portugal">All of Portugal</option>${ptOptions(false)}</optgroup>
-  <optgroup label="Portugal: cities">${ptOptions(true)}</optgroup>
-  <optgroup label="Countries">${countries.map(n => `<option value="c:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>`;
+// Menus built from data, written again when the language changes. Countries are sorted by their name in that language.
+function buildMenus() {
+  const sel = $('mapSel'), was = sel.value;
+  const named = countries.map(n => [n, countryLabel(n)]).sort((a, b) => a[1].localeCompare(b[1], locale()));
+  sel.innerHTML = `<option value="world">${esc(t('map.world'))}</option>
+  <optgroup label="${esc(t('map.continents'))}">${Object.entries(REGIONS).map(([k, v]) => `<option value="r:${k}">${esc(v)}</option>`).join('')}</optgroup>
+  <optgroup label="${esc(t('map.ptRegions'))}"><option value="c:Portugal">${esc(t('map.ptAll'))}</option>${ptOptions(false)}</optgroup>
+  <optgroup label="${esc(t('map.ptCities'))}">${ptOptions(true)}</optgroup>
+  <optgroup label="${esc(t('map.countries'))}">${named.map(([n, l]) => `<option value="c:${esc(n)}">${esc(l)}</option>`).join('')}</optgroup>`;
+  if (was) sel.value = was;
+  $('modeStrip').innerHTML = `<p>${esc(t('lobby.ways', { n: MODES.length }))}</p>` + MODES.map(m => `<span class="mchip">${icon(m.icon)}${esc(m.name)}</span>`).join('');
+  const st = $('avStyle'), style = st.value;
+  st.innerHTML = avStyleOptions();
+  if (style) st.value = style;
+}
+buildMenus();
 function enterParty() {
   Net.joining = false;
   clearRound(true); // keep a view that is already loading for round 1
@@ -1715,28 +2085,28 @@ function enterParty() {
 function renderParty() {
   if (!P) return;
   const host = Net.host, st = P.settings;
-  $('partyKicker').textContent = Net.solo ? 'Solo game' : 'Party code';
-  $('partyCode').textContent = Net.solo ? 'Just you' : P.code;
+  $('partyKicker').textContent = t(Net.solo ? 'party.solo' : 'party.code');
+  $('partyCode').textContent = Net.solo ? t('party.justYou') : P.code;
   $('partyCode').classList.toggle('plain', Net.solo);
   $('copyBtn').hidden = Net.solo;
-  $('leaveBtn').textContent = Net.solo ? 'Back to lobby' : host ? 'Close party' : 'Leave party';
-  $('pCount').textContent = Net.solo ? '' : `${P.players.length} of ${MAX_PLAYERS}`;
+  $('leaveBtn').textContent = t(Net.solo ? 'party.backLobby' : host ? 'party.close' : 'party.leave');
+  $('pCount').textContent = Net.solo ? '' : t('party.count', { n: P.players.length, max: MAX_PLAYERS });
   $('players').innerHTML = P.players.map(p => {
-    const tags = [p.id === P.hostId && !Net.solo ? 'Host' : '', p.id === myId ? 'You' : ''].filter(Boolean).join('&ensp;·&ensp;');
-    return `<li class="player" style="--c:${safeColor(p.color)}">${avatarHTML(p, 'lg')}<div><b>${esc(p.name)}</b><span>${tags || 'Explorer'}</span></div>${p.id === myId ? '<button class="ghost sm" data-edit>Edit</button>' : ''}</li>`;
-  }).join('') + (Net.solo ? '' : P.players.length < 2 ? '<li class="slot">Waiting for friends. Send them the code above.</li>' : '');
+    const tags = [p.id === P.hostId && !Net.solo ? esc(t('party.host')) : '', p.id === myId ? esc(t('party.you')) : ''].filter(Boolean).join('&ensp;·&ensp;');
+    return `<li class="player" style="--c:${safeColor(p.color)}">${avatarHTML(p, 'lg')}<div><b>${esc(p.name)}</b><span>${tags || esc(t('party.explorer'))}</span></div>${p.id === myId ? `<button class="ghost sm" data-edit>${esc(t('party.edit'))}</button>` : ''}</li>`;
+  }).join('') + (Net.solo ? '' : P.players.length < 2 ? `<li class="slot">${esc(t('party.waitFriends'))}</li>` : '');
   $('modes').innerHTML = MODES.map(m => {
     const ok = modeOk(m.id, st.map);
-    return `<button class="mode${ok ? '' : ' off'}" data-mode="${m.id}" aria-pressed="${st.mode === m.id}" ${host && ok ? '' : 'disabled'}>${icon(m.icon)}<b>${esc(m.name)}</b><span>${ok ? esc(m.desc) : 'Not enough of these on this map'}</span></button>`;
+    return `<button class="mode${ok ? '' : ' off'}" data-mode="${m.id}" aria-pressed="${st.mode === m.id}" ${host && ok ? '' : 'disabled'}>${icon(m.icon)}<b>${esc(m.name)}</b><span>${esc(ok ? m.desc : t('party.notEnough'))}</span></button>`;
   }).join('');
-  $('diffs').innerHTML = DIFFS.map(d => `<button class="mode diff" style="--dc:${d.color}" data-diff="${d.id}" aria-pressed="${diffOf(st.diff).id === d.id}" ${host ? '' : 'disabled'}><b>${d.name}</b><span>${d.desc}</span></button>`).join('');
+  $('diffs').innerHTML = DIFFS.map(d => `<button class="mode diff" style="--dc:${d.color}" data-diff="${d.id}" aria-pressed="${diffOf(st.diff).id === d.id}" ${host ? '' : 'disabled'}><b>${esc(d.name)}</b><span>${esc(d.desc)}</span></button>`).join('');
   $('mapSel').value = st.map;
   $('roundsSel').value = String(st.rounds);
   $('timeSel').value = String(st.time);
   for (const id of ['mapSel', 'roundsSel', 'timeSel']) $(id).disabled = !host;
-  $('hostNote').textContent = host ? '' : 'The host picks';
+  $('hostNote').textContent = host ? '' : t('party.hostPicks');
   $('startBtn').hidden = !host;
-  $('waitNote').textContent = host ? (Net.solo ? '' : P.players.length < 2 ? 'You can start alone or wait for friends.' : `${P.players.length} players ready.`) : 'Waiting for the host to start the game…';
+  $('waitNote').textContent = host ? (Net.solo ? '' : P.players.length < 2 ? t('party.startAlone') : t('party.ready', { n: P.players.length })) : t('party.waitHost');
 }
 $('players').onclick = e => { if (e.target.closest('[data-edit]')) openProfile(); };
 $('modes').onclick = e => { const b = e.target.closest('[data-mode]'); if (b && !b.disabled) setSetting('mode', b.dataset.mode); };
@@ -1747,8 +2117,8 @@ $('timeSel').onchange = () => setSetting('time', +$('timeSel').value);
 $('startBtn').onclick = hostStart;
 $('leaveBtn').onclick = leaveParty;
 $('copyBtn').onclick = async () => {
-  try { await navigator.clipboard.writeText(`Join my Earthdrop party! Code: ${P.code}`); toast('Invite copied'); }
-  catch { toast(`Party code: ${P.code}`); }
+  try { await navigator.clipboard.writeText(t('party.invite', { code: P.code })); toast(t('party.copied')); }
+  catch { toast(t('party.codeIs', { code: P.code })); }
 };
 
 // ================= host: running the game =================
@@ -1803,7 +2173,7 @@ async function hostNextRound(reroll) {
   if (!spot) {
     if (!H || token !== H.token) return;
     H.next = null;
-    broadcast({ t: 'loadError', message: (err && err.message) || 'Could not find a place.' });
+    broadcast({ t: 'loadError', message: (err && err.message) || t('gm.noPlace') });
     return;
   }
   if (!H || token !== H.token) return;
@@ -1894,15 +2264,15 @@ function onHostMsg(msg) {
       else if (current === 'party') renderParty();
       else if (current === 'game') renderStrip();
       break;
-    case 'note': toast(msg.text); break;
-    case 'reject': leaveNet(); Net = freshNet(); P = null; toLobby(msg.reason); break;
+    case 'note': toast(/^note\./.test(msg.k) && STR[msg.k] ? t(msg.k, { name: String(msg.name || '').slice(0, 20) }) : msg.text); break;
+    case 'reject': leaveNet(); Net = freshNet(); P = null; toLobby(/^net\./.test(msg.k) && STR[msg.k] ? t(msg.k) : msg.reason); break;
     case 'loading': clientLoading(msg); break;
     case 'loadError': clientLoadError(msg); break;
     case 'round': clientRound(msg); break;
     case 'pre': if (msg.spot && msg.spot.pano) { pendingPre = msg.spot; maybePreload(); } break;
     case 'guessed': if (C) { C.guessed.add(msg.id); renderStrip(); updateGuessBtn(); } break;
     case 'timer':
-      if (C && C.spot) { const d = Date.now() + msg.left * 1000; if (!C.deadline || C.deadline > d) C.deadline = d; if (msg.by !== myId) toast(`${playerById(msg.by).name} guessed. ${msg.left} seconds left!`); startTick(); }
+      if (C && C.spot) { const d = Date.now() + msg.left * 1000; if (!C.deadline || C.deadline > d) C.deadline = d; if (msg.by !== myId) toast(t('game.guessedLeft', { name: playerById(msg.by).name, n: msg.left })); startTick(); }
       break;
     case 'reveal': clientReveal(msg); break;
     case 'final': clientFinal(msg); break;
@@ -1926,7 +2296,7 @@ function setLoading(text, isError = false, hostCanRetry = false) {
   $('loadMsg').textContent = text || '';
   $('loadBtns').hidden = !isError;
   $('retryBtn').hidden = !hostCanRetry;
-  $('loadMenuBtn').textContent = Net.host ? (Net.solo ? 'Back to setup' : 'Back to party') : 'Leave party';
+  $('loadMenuBtn').textContent = t(Net.host ? (Net.solo ? 'game.backSetup' : 'game.backParty') : 'party.leave');
 }
 function clientLoading(msg) {
   if (msg.round === 1 && (!C || C.round !== 1)) { myTotal = 0; revealLog = []; }
@@ -1936,13 +2306,13 @@ function clientLoading(msg) {
   clearInterval(tick);
   clearInterval(cdTimer);
   $('hTimer').hidden = true;
-  setLoading(msg.mode === 'classic' && validMap(msg.map) && msg.map !== 'world' ? `Finding a random spot in ${mapName(msg.map)}…` : modeOf(msg.mode).loading);
+  setLoading(msg.mode === 'classic' && validMap(msg.map) && msg.map !== 'world' ? t('game.findingIn', { map: mapName(msg.map) }) : modeOf(msg.mode).loading || t('game.finding'));
   resetGuess();
   hud();
   renderStrip();
 }
 function clientLoadError(msg) {
-  setLoading(Net.host ? msg.message : 'The host could not find a place. Waiting for them to try again…', true, Net.host);
+  setLoading(Net.host ? msg.message : t('game.hostFail'), true, Net.host);
 }
 async function clientRound(msg) {
   if (!C || C.round !== msg.round) clientLoading(msg);
@@ -1969,16 +2339,16 @@ function hud() {
   if (!C) return;
   $('hRound').textContent = `${C.round} / ${C.rounds}`;
   $('hScore').textContent = fmtN(myTotal);
-  $('hint').textContent = [modeOf(C.mode).hint, C.diff === 'easy' ? 'Which country is this?' : C.diff === 'hard' ? 'Hard mode' : ''].filter(Boolean).join('  ·  ');
+  $('hint').textContent = [modeOf(C.mode).hint, C.diff === 'easy' ? t('game.whichCountry') : C.diff === 'hard' ? t('game.hardMode') : ''].filter(Boolean).join('  ·  ');
   const solo = Net.solo, host = Net.host;
   $('skipBtn').hidden = !host;
-  $('quitBtn').textContent = solo ? 'Menu' : host ? 'End game' : 'Leave';
+  $('quitBtn').textContent = t(solo ? 'game.menu' : host ? 'game.endGame' : 'game.leave');
 }
 function renderStrip() {
   const many = P && P.players.length > 1;
   $('strip').hidden = !many || !C;
   if (!many || !C) return;
-  $('strip').innerHTML = P.players.map(p => `<span class="sp ${C.guessed.has(p.id) ? 'done' : ''}" title="${esc(p.name)}${C.guessed.has(p.id) ? ' has guessed' : ''}">${avatarHTML(p, 'sm')}</span>`).join('');
+  $('strip').innerHTML = P.players.map(p => `<span class="sp ${C.guessed.has(p.id) ? 'done' : ''}" title="${esc(C.guessed.has(p.id) ? t('game.hasGuessed', { name: p.name }) : p.name)}">${avatarHTML(p, 'sm')}</span>`).join('');
 }
 function resetGuess() {
   guess = null;
@@ -1990,20 +2360,20 @@ function resetGuess() {
 function updateGuessBtn() {
   const b = $('guessBtn');
   const easy = C && C.diff === 'easy';
-  if (!C) { b.disabled = true; b.textContent = 'Place a pin'; return; }
+  if (!C) { b.disabled = true; b.textContent = t('game.placePin'); return; }
   if (C.myGuess) {
     const waiting = P ? P.players.filter(p => !C.guessed.has(p.id)).length : 0;
     b.disabled = true;
-    b.textContent = waiting ? `Waiting for ${waiting} player${waiting > 1 ? 's' : ''}…` : 'Guessed!';
-  } else if (C.expired && !guess) { b.disabled = true; b.textContent = 'Time is up'; }
-  else { b.disabled = !guess; b.textContent = guess ? (easy ? `Guess: ${guess.c}` : 'Guess') : (easy ? 'Pick a country' : 'Place a pin'); }
+    b.textContent = waiting ? (waiting > 1 ? t('game.waitMany', { n: waiting }) : t('game.waitOne')) : t('game.guessed');
+  } else if (C.expired && !guess) { b.disabled = true; b.textContent = t('game.timeUp'); }
+  else { b.disabled = !guess; b.textContent = guess ? (easy ? t('game.guessC', { c: countryLabel(guess.c) }) : t('game.guess')) : t(easy ? 'game.pickCountry' : 'game.placePin'); }
 }
 gmap.on('click', e => {
   if (!C || C.pinLocked || C.myGuess || !C.spot) return;
   if (C.diff === 'easy') {
-    if (!COUNTRIES) { toast('The country borders are still loading…'); loadCountries().catch(() => toast('Could not load the country borders. Check your connection.')); return; }
+    if (!COUNTRIES) { toast(t('game.bordersLoading')); loadCountries().catch(() => toast(t('game.bordersFail'))); return; }
     const w = e.latlng.wrap(), c = countryAt(w.lat, w.lng), dx = e.latlng.lng - w.lng - lastDx;
-    if (!c) { toast('That is the sea. Click on a country.'); return; }
+    if (!c) { toast(t('game.sea')); return; }
     guess = { lat: w.lat, lng: w.lng, c: c.name };
     if (gPick) gPick.remove();
     gPick = shadeCountry(c, '#ff5a3c', gmap, 0.35, dx);
@@ -2087,17 +2457,17 @@ function clientReveal(msg) {
   const canSkip = Net.host;
   $('rGrid').innerHTML = `
     <div>
-      <p class="where"><b>${esc(msg.place.country || 'Somewhere on Earth')}</b>${esc(msg.place.detail || '')}</p>
-      ${msg.poi || mode.what ? `<p class="poi">${icon(mode.icon)}${esc(msg.poi || ('A ' + (mode.what || '')))}</p>` : ''}
-      <p class="pts">${mine ? fmtN(mine.pts) : '0'} <small>points&ensp;·&ensp;round ${msg.round} of ${msg.rounds}</small></p>
-      <p class="dist">${!mine || !mine.guess ? 'No guess this round.' : easy ? (mine.ok ? `<span style="color:#2ec27e;font-weight:900">Right country!</span> It's <b>${esc(msg.answer)}</b>.` : `<span style="color:#ff4d4f;font-weight:900">Wrong country.</span> You picked <b>${esc(mine.guess.c || '?')}</b>, it was <b>${esc(msg.answer || '?')}</b>.`) : `Your guess was <b>${fmtKm(mine.d)}</b> away.`}</p>
+      <p class="where"><b>${esc(placeCountry(msg.place) || t('res.somewhere'))}</b>${esc(msg.place.detail || '')}</p>
+      ${msg.poi || mode.what ? `<p class="poi">${icon(mode.icon)}${esc(msg.poi || mode.a || '')}</p>` : ''}
+      <p class="pts">${mine ? fmtN(mine.pts) : '0'} <small>${esc(t('res.pts'))}&ensp;·&ensp;${esc(t('res.roundOf', { r: msg.round, n: msg.rounds }))}</small></p>
+      <p class="dist">${!mine || !mine.guess ? esc(t('res.noGuess')) : easy ? (mine.ok ? `<span style="color:#2ec27e;font-weight:900">${esc(t('res.right'))}</span> ${t('res.itIs', { c: `<b>${esc(countryLabel(msg.answer))}</b>` })}` : `<span style="color:#ff4d4f;font-weight:900">${esc(t('res.wrong'))}</span> ${t('res.youPicked', { a: `<b>${esc(countryLabel(mine.guess.c) || '?')}</b>`, b: `<b>${esc(countryLabel(msg.answer) || '?')}</b>` })}`) : t('res.away', { d: `<b>${fmtKm(mine.d)}</b>` })}</p>
     </div>
-    <div>${multi ? `<ol class="board">${board.map((r, i) => { const p = playerById(r.id); return `<li class="${r.id === myId ? 'me' : ''}" style="--c:${safeColor(p.color)}"><span class="rk">${i + 1}</span>${avatarHTML(p, 'xs')}<span class="nm">${esc(p.name)}</span><span class="plus">+${fmtN(r.pts)}</span><span class="tot">${fmtN(r.total)}</span></li>`; }).join('')}</ol>` : `<p class="where"><b>${fmtN(myTotal)}</b>total so far</p>`}</div>
+    <div>${multi ? `<ol class="board">${board.map((r, i) => { const p = playerById(r.id); return `<li class="${r.id === myId ? 'me' : ''}" style="--c:${safeColor(p.color)}"><span class="rk">${i + 1}</span>${avatarHTML(p, 'xs')}<span class="nm">${esc(p.name)}</span><span class="plus">+${fmtN(r.pts)}</span><span class="tot">${fmtN(r.total)}</span></li>`; }).join('')}</ol>` : `<p class="where"><b>${fmtN(myTotal)}</b>${esc(t('res.totalSoFar'))}</p>`}</div>
     <div class="next">
-      <p id="cdLabel">${msg.last ? 'Final results in' : 'Next round in'}<b id="cdNum">${msg.next}</b></p>
+      <p id="cdLabel">${esc(t(msg.last ? 'res.finalIn' : 'res.nextIn'))}<b id="cdNum">${msg.next}</b></p>
       <div class="cdbar"><i id="cdBar"></i></div>
-      ${canSkip ? `<button class="go" id="skipWaitBtn">${msg.last ? 'See results now' : 'Start now'}</button>` : ''}
-      <a href="${mapsLink(s)}" target="_blank" rel="noopener">Open this spot in Google Maps</a>
+      ${canSkip ? `<button class="go" id="skipWaitBtn">${esc(t(msg.last ? 'res.seeNow' : 'res.startNow'))}</button>` : ''}
+      <a href="${mapsLink(s)}" target="_blank" rel="noopener">${esc(t('res.openMaps'))}</a>
     </div>`;
   rmap.invalidateSize({ pan: false }); // the panel below the map has its final height now
   fit(pts);
@@ -2128,19 +2498,19 @@ function clientFinal(msg) {
   const nameOf = id => esc(playerById(id).name);
   let body;
   if (solo) {
-    body = `<div class="soloScore"><b>${fmtN(st[0].total)}</b>out of ${fmtN(max)} points</div>
-      <ol class="standings">${revealLog.map(r => { const m = r.results.find(x => x.id === myId) || { pts: 0, d: null }; return `<li style="--c:${safeColor(me.color)}"><span class="rk">${r.round}</span>${icon(modeOf(r.mode).icon)}<span>${esc(r.poi || r.place.country || 'Somewhere')}${r.poi && r.place.country ? `, ${esc(r.place.country)}` : ''} <span style="color:var(--mute)">· ${!m.guess ? 'no guess' : r.diff === 'easy' ? (m.ok ? 'right country' : 'wrong country') : fmtKm(m.d)}</span></span><span class="tot">${fmtN(m.pts)}</span></li>`; }).join('')}</ol>`;
+    body = `<div class="soloScore"><b>${fmtN(st[0].total)}</b>${esc(t('fin.outOf', { max: fmtN(max) }))}</div>
+      <ol class="standings">${revealLog.map(r => { const m = r.results.find(x => x.id === myId) || { pts: 0, d: null }, pc = placeCountry(r.place); return `<li style="--c:${safeColor(me.color)}"><span class="rk">${r.round}</span>${icon(modeOf(r.mode).icon)}<span>${esc(r.poi || pc || t('fin.somewhere'))}${r.poi && pc ? `, ${esc(pc)}` : ''} <span style="color:var(--mute)">· ${!m.guess ? esc(t('fin.noGuess')) : r.diff === 'easy' ? esc(t(m.ok ? 'fin.rightC' : 'fin.wrongC')) : fmtKm(m.d)}</span></span><span class="tot">${fmtN(m.pts)}</span></li>`; }).join('')}</ol>`;
   } else {
     const order = [st[1], st[0], st[2]];
-    body = `<div class="podium">${order.map((r, i) => r ? `<div class="step p${[2, 1, 3][i]}" style="--c:${safeColor(playerById(r.id).color)}">${avatarHTML(playerById(r.id), [2, 1, 3][i] === 1 ? 'xl' : 'lg')}<b>${nameOf(r.id)}</b><span>${fmtN(r.total)} pts</span><div class="blk">${[2, 1, 3][i]}</div></div>` : '<div></div>').join('')}</div>
-      <ol class="standings">${st.map((r, i) => `<li style="--c:${safeColor(playerById(r.id).color)}"><span class="rk">${i + 1}</span>${avatarHTML(playerById(r.id), 'sm')}<span>${nameOf(r.id)}${r.id === myId ? ' (you)' : ''}</span><span class="tot">${fmtN(r.total)}</span></li>`).join('')}</ol>`;
+    body = `<div class="podium">${order.map((r, i) => r ? `<div class="step p${[2, 1, 3][i]}" style="--c:${safeColor(playerById(r.id).color)}">${avatarHTML(playerById(r.id), [2, 1, 3][i] === 1 ? 'xl' : 'lg')}<b>${nameOf(r.id)}</b><span>${esc(t('fin.pts', { n: fmtN(r.total) }))}</span><div class="blk">${[2, 1, 3][i]}</div></div>` : '<div></div>').join('')}</div>
+      <ol class="standings">${st.map((r, i) => `<li style="--c:${safeColor(playerById(r.id).color)}"><span class="rk">${i + 1}</span>${avatarHTML(playerById(r.id), 'sm')}<span>${nameOf(r.id)}${r.id === myId ? esc(t('fin.you')) : ''}</span><span class="tot">${fmtN(r.total)}</span></li>`).join('')}</ol>`;
   }
   const winner = st[0] && playerById(st[0].id);
-  const title = solo ? 'Game over' : st[0] && st[0].id === myId ? 'You win!' : `${esc(winner ? winner.name : 'Someone')} wins!`;
-  const btns = Net.solo ? '<button class="go big" id="againBtn">Play again</button><button class="ghost big" id="toSetupBtn">Change mode</button>'
-    : Net.host ? '<button class="go big" id="toSetupBtn">Back to party</button><button class="ghost big" id="leaveFinalBtn">Close party</button>'
-    : '<button class="ghost big" id="leaveFinalBtn">Leave party</button>';
-  $('finalCard').innerHTML = `<h1>${title}</h1><p class="sub">${esc(modeOf(msg.mode).name)}&ensp;·&ensp;${esc(diffOf(msg.diff).name)}&ensp;·&ensp;${esc(mapName(msg.map))}&ensp;·&ensp;${msg.rounds} rounds</p>${body}<div class="finalBtns">${btns}</div>${!Net.host ? '<p class="note" style="text-align:center">The host can start another game from the party room.</p>' : ''}`;
+  const title = esc(solo ? t('fin.over') : st[0] && st[0].id === myId ? t('fin.youWin') : t('fin.wins', { name: winner ? winner.name : t('fin.someone') }));
+  const btns = Net.solo ? `<button class="go big" id="againBtn">${esc(t('fin.again'))}</button><button class="ghost big" id="toSetupBtn">${esc(t('fin.change'))}</button>`
+    : Net.host ? `<button class="go big" id="toSetupBtn">${esc(t('game.backParty'))}</button><button class="ghost big" id="leaveFinalBtn">${esc(t('party.close'))}</button>`
+    : `<button class="ghost big" id="leaveFinalBtn">${esc(t('party.leave'))}</button>`;
+  $('finalCard').innerHTML = `<h1>${title}</h1><p class="sub">${esc(modeOf(msg.mode).name)}&ensp;·&ensp;${esc(diffOf(msg.diff).name)}&ensp;·&ensp;${esc(mapName(msg.map))}&ensp;·&ensp;${esc(t('fin.rounds', { n: msg.rounds }))}</p>${body}<div class="finalBtns">${btns}</div>${!Net.host ? `<p class="note" style="text-align:center">${esc(t('fin.hostCan'))}</p>` : ''}`;
   if ($('againBtn')) $('againBtn').onclick = () => { hostToParty(); hostStart(); };
   if ($('toSetupBtn')) $('toSetupBtn').onclick = hostToParty;
   if ($('leaveFinalBtn')) $('leaveFinalBtn').onclick = leaveParty;
@@ -2159,7 +2529,7 @@ $('retryBtn').onclick = () => { if (Net.host && H) hostNextRound(true); };
 $('loadMenuBtn').onclick = () => { if (Net.host) hostToParty(); else leaveParty(); };
 $('sizeBtn').onclick = () => {
   const big = $('guessBox').classList.toggle('big');
-  $('sizeBtn').textContent = big ? 'Smaller map' : 'Bigger map';
+  $('sizeBtn').textContent = t(big ? 'game.smaller' : 'game.bigger');
 };
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input,select,textarea,.modal')) return;
@@ -2169,6 +2539,8 @@ addEventListener('keydown', e => {
 addEventListener('pagehide', () => { try { if (Net.hostConn && Net.hostConn.open) Net.hostConn.send({ t: 'leave' }); } catch {} try { if (Net.peer) Net.peer.destroy(); } catch {} });
 
 // ================= start =================
+applyStatic();
+$('sizeBtn').textContent = t('game.bigger');
 if (me && me.name) toLobby(); else show('login');
 setupGoogleButton();
 }
