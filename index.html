@@ -198,7 +198,11 @@ select:disabled{opacity:.75}
 #guessBox.big{width:min(680px,60vw)}
 #guessBox.big #gmap{height:min(470px,60vh)}
 @media(hover:hover) and (min-width:701px){#guessBox:hover{width:min(680px,60vw)}#guessBox:hover #gmap{height:min(470px,60vh)}}
-@media(max-width:700px){#guessBox{left:12px;right:12px;width:auto;bottom:12px}#guessBox.big{width:auto}#gmap{height:28vh}#guessBox.big #gmap{height:56vh}.tools{bottom:auto;top:132px}.chip b{font-size:18px}#strip{margin-left:0}}
+@media(max-width:700px){#guessBox{left:12px;right:12px;width:auto;bottom:30px}#guessBox.big{width:auto}#gmap{height:28vh}#guessBox.big #gmap{height:56vh}.chip b{font-size:18px}#strip{margin-left:0}
+  /* phone: the three tools sit in a small column at the top right, out of the way; the HUD wraps before reaching them */
+  .hud{right:132px}
+  .tools{bottom:auto;left:auto;top:12px;right:12px;flex-direction:column;align-items:stretch;gap:6px;width:112px}
+  .tools button{min-height:34px;font-size:13px;padding:0 10px}}
 #loading{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:var(--bg);text-align:center;padding:24px}
 #loading[hidden]{display:none}
 #loading p{margin:0 0 14px;font-size:18px;font-weight:700;max-width:520px}
@@ -272,7 +276,7 @@ select:disabled{opacity:.75}
 .avopt.sel{border-color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row.end{justify-content:flex-end}
-.row select{width:auto;flex:1}
+.row select{width:auto;flex:1 1 150px;min-width:150px}
 .upload{position:relative;overflow:hidden}
 .upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .swatches{display:flex;flex-wrap:wrap;gap:10px}
