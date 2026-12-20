@@ -203,6 +203,19 @@ select:disabled{opacity:.75}
   .hud{right:132px}
   .tools{bottom:auto;left:auto;top:12px;right:12px;flex-direction:column;align-items:stretch;gap:6px;width:112px}
   .tools button{min-height:34px;font-size:13px;padding:0 10px}}
+/* phone held sideways: short screen, so a smaller map on the right, tools in a row at the bottom left, compact top bar */
+@media(orientation:landscape) and (max-height:500px){
+  .hud{top:8px;left:10px;right:10px;gap:6px}
+  .chip{padding:3px 10px 2px;font-size:11px}
+  .chip b{font-size:16px}
+  #hint{padding:6px 10px;font-size:13px}
+  .tools{top:auto;bottom:26px;left:10px;right:auto;flex-direction:row;align-items:center;width:auto;gap:6px}
+  .tools button{min-height:34px;font-size:13px;padding:0 10px}
+  #guessBox{left:auto;right:10px;bottom:26px;width:min(300px,42vw);gap:6px}
+  #gmap{height:48vh}
+  #guessBox.big{width:min(560px,58vw)}
+  #guessBox.big #gmap{height:calc(100vh - 120px)}
+  #guessBox .row button{min-height:38px}}
 #loading{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:var(--bg);text-align:center;padding:24px}
 #loading[hidden]{display:none}
 #loading p{margin:0 0 14px;font-size:18px;font-weight:700;max-width:520px}
@@ -238,6 +251,15 @@ select:disabled{opacity:.75}
 .cdbar i{display:block;height:100%;width:100%;background:var(--accent)}
 .next a{font-size:14px}
 @media(max-width:940px){.rgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.next{grid-column:1/-1}}
+/* phone held sideways: map on the left, results panel on the right */
+@media(orientation:landscape) and (max-height:500px){
+  #result{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) min(320px,44vw)}
+  .rcard{max-height:none;height:100%;border-top:0;border-left:1px solid var(--line);padding:12px 14px}
+  .rgrid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .where b{font-size:22px}
+  .pts{font-size:30px;margin:8px 0 4px}
+  .next p b{font-size:32px}
+  .board li{font-size:14px;padding:4px 10px 4px 6px}}
 @media(max-width:620px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 
 /* final */
