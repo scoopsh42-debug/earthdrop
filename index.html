@@ -2020,7 +2020,9 @@ async function nearestPano(location, radius, again) {
     const r = await Promise.race([svc.getPanorama({ location, radius, preference: 'nearest', ...(src ? { sources: [src] } : { source: 'outdoor' }) }), sleep(6000)]);
     const d = r && r.data, loc = d && d.location;
     if (!loc || (!again && used.has(loc.pano)) || !(d.links && d.links.length) || !/google/i.test(d.copyright || '')) return null;
-    return { pano: loc.pano, lat: loc.latLng.lat(), lng: loc.latLng.lng(), desc: loc.description || '', links: d.links.length };
+    const lat = loc.latLng.lat(), lng = loc.latLng.lng();
+    if (spotOk && !(await spotOk(lat, lng))) return null; // across the border of the chosen country
+    return { pano: loc.pano, lat, lng, desc: loc.description || '', links: d.links.length };
   } catch { return null; }
 }
 function pickArea(pool) {
@@ -2138,11 +2140,43 @@ async function poiSpot(mode, map, hard) {
   }
   return lastResortSpot(map, hard);
 }
+// When one country (or a part of Portugal) is the map, every spot must lie inside that country's real
+// borders: the boxes used to search are rectangles that also cover bits of the countries next to it.
+let spotOk = null;
+const isoOf = n => NAME_ISO[n] || NUM_ISO[countryIds[n]] || '';
+async function borderCheck(map) {
+  const want = map.startsWith('c:') ? map.slice(2) : map.startsWith('p:') ? 'Portugal' : null;
+  if (!want) return null;
+  try { await loadCountries(); } catch { return null; } // no borders: the boxes alone have to do
+  const iso = isoOf(want), same = c => c && (c.name === want || (iso && isoOf(c.name) === iso));
+  if (!COUNTRIES.some(same)) return null; // a name the border file does not know: never block every spot
+  return async (lat, lng) => {
+    const c = countryOfSpot(lat, lng);
+    // The border file is simplified (off by a km or two, worst along rivers). Far from any other
+    // country it is enough; close to one, ask the place lookup, which knows the exact border.
+    const kx = 1 / Math.max(0.2, Math.cos(lat * Math.PI / 180));
+    let near = false;
+    for (let b = 0; b < 8 && !near; b++) { const a = b * Math.PI / 4, h = countryAt(lat + 0.06 * Math.cos(a), lng + 0.06 * kx * Math.sin(a)); if (h && !same(h)) near = true; }
+    if (!near && c) return same(c);
+    const code = iso && await countryCodeAt(lat, lng);
+    return code ? code === iso : same(c);
+  };
+}
+// The country code of a point from the place lookup, or '' if it does not answer in time.
+async function countryCodeAt(lat, lng) {
+  try {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 4000);
+    const j = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`, { signal: ctrl.signal })).json();
+    return /^[A-Z]{2}$/.test(j.countryCode || '') ? j.countryCode : '';
+  } catch { return ''; }
+}
 async function findSpot(st) {
   await loadGoogle();
   const mode = modeOf(st.mode);
   let s;
   const hard = st.diff === 'hard';
+  spotOk = await borderCheck(st.map); // stays set: the next round may already be searched for on the same map
   if (mode.id === 'classic') s = await classicSpot(poolFor(st.map), st.map.startsWith('c:') ? 0.03 : st.map.startsWith('p:') ? 0.005 : 0, hard, st.diff === 'medium');
   else if (mode.id === 'famous') s = await landmarkSpot(mode, st.map, hard);
   else s = await poiSpot(mode, st.map, hard);
