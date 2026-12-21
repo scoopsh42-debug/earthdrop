@@ -491,6 +491,7 @@ select:disabled{opacity:.75}
     <label><span data-i18n="set.appleUrl">Apple return URL</span><input id="cfgAppleUrl" autocomplete="off" spellcheck="false" placeholder="https://your-site.example/earthdrop.html"></label>
     <p class="note" style="margin:0" data-i18n="set.note2">Google and Apple sign-in work once the game is served from a web address you registered with them. Google allows http://localhost for testing; Apple needs https. Everything here is saved only in this browser.</p>
     <div class="row end"><button type="button" class="ghost" id="smCancel" data-i18n="btn.cancel">Cancel</button><button type="submit" class="go" data-i18n="btn.save">Save</button></div>
+    <p class="note" style="margin:0;opacity:.6;text-align:right" id="buildTag">v3 · 2026-12-20</p>
   </form>
 </div>
 
@@ -1560,7 +1561,7 @@ $('joinForm').onsubmit = async e => {
 $('soloBtn').onclick = startSolo;
 
 // ================= networking: the host's browser runs the party =================
-// Players find each other through public MQTT message servers, then talk directly (WebRTC data channel).
+// Players talk through public MQTT message servers, plus a direct WebRTC data channel when their networks allow it.
 // Nothing here goes through Cloudflare, which some countries (Russia) block or slow down, and any one
 // working message server is enough. Signals are encrypted with a key made from the party code, and the
 // topic name is a hash of it, so only people who know the code can read them.
@@ -1622,16 +1623,19 @@ function mqttClient(url, topics, onMsg, onReady) {
   return c;
 }
 
-// One player's place in a party: the message servers for finding each other, and a direct link to each other player.
-// Links act like PeerJS connections: .peer, .open, .send(obj), .on('open' | 'data' | 'close', fn).
+// One player's place in a party. Every link to another player carries each message two ways when it can:
+// through the message servers (which work whenever the party was found, VPN or not) and through a direct
+// connection (WebRTC) if one opens. Messages are numbered, so the second copy is dropped, and a direct
+// connection that never opens or dies later (common behind VPNs, or when both players share a VPN server)
+// changes nothing. Links act like PeerJS connections: .peer, .open, .send(obj), .on('open' | 'data' | 'close', fn).
 async function openNode(code, isHost) {
   const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
   const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
-  const base = 'earthdrop/v2/' + hex((await sha('earthdrop-room:' + code)).slice(0, 12));
+  const base = 'earthdrop/v3/' + hex((await sha('earthdrop-room:' + code)).slice(0, 12));
   const key = await crypto.subtle.importKey('raw', await sha('earthdrop-key:' + code), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const id = (isHost ? 'h-' : 'p-') + uid() + uid();
   const inbox = isHost ? base + '/host' : base + '/p/' + id;
-  const node = { id, links: new Map(), relays: new Map(), onConnection: null, destroyed: false, clients: [], seen: new Set(), queue: [], answers: new Map() };
+  const node = { id, links: new Map(), early: new Map(), onConnection: null, destroyed: false, clients: [], seen: new Set(), queue: [] };
   let readyRes;
   node.ready = new Promise(r => { readyRes = r; });
 
@@ -1652,11 +1656,13 @@ async function openNode(code, isHost) {
     catch { return; } // not for us
     if (!obj || typeof obj.from !== 'string' || node.seen.has(obj.mid)) return;
     node.seen.add(obj.mid);
-    if (obj.k === 'offer' && isHost) hostOffer(obj);
-    else if (obj.k === 'relay' && isHost) hostRelay(obj);
-    else if (obj.k === 'answer' && !isHost && node.onAnswer) node.onAnswer(obj);
-    else if (obj.k === 'relay-ok' && !isHost && node.onRelayOk) node.onRelayOk(obj);
-    else if (obj.k === 'd' || obj.k === 'ping' || obj.k === 'bye') { const r = node.relays.get(obj.from); if (r) r.receive(obj); }
+    if (node.seen.size > 5000) node.seen = new Set([...node.seen].slice(-2000));
+    const k = obj.k;
+    if (isHost && k === 'join') hostJoin(obj);
+    else if (isHost && k === 'offer') hostDirect(obj);
+    else if (!isHost && k === 'join-ok' && node.onJoinOk) node.onJoinOk(obj);
+    else if (!isHost && k === 'answer' && node.onAnswer) node.onAnswer(obj);
+    else if (k === 'd' || k === 'ping' || k === 'bye') { const L = node.links.get(obj.from); if (L) L.receive(obj); }
   }
   const onReady = c => {
     for (const [topic, payload] of node.queue.splice(0)) c.publish(topic, payload);
@@ -1670,27 +1676,31 @@ async function openNode(code, isHost) {
     const tm = setTimeout(res, 2500);
     pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(tm); res(); } });
   });
+  const newPC = () => {
+    const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'failed') try { pc.close(); } catch {} });
+    return pc;
+  };
 
-  function linkBase(peerId) {
-    const L = { peer: peerId, open: false, closed: false };
+  function makeLink(peerId, oid) {
+    const L = { peer: peerId, oid, open: false, closed: false, pc: null, dc: null };
     const hs = { open: [], data: [], close: [], error: [] };
     L.on = (ev, f) => { (hs[ev] || []).push(f); return L; };
-    L.emit = (ev, x) => { for (const f of hs[ev]) try { f(x); } catch (e) { console.error(e); } };
-    return L;
-  }
-
-  // Fallback when a direct connection is impossible (VPNs often block it): the game's messages travel
-  // through the message servers instead, encrypted like the signals, numbered so they arrive in order.
-  function makeRelayLink(peerId) {
-    const L = linkBase(peerId);
-    L.relay = true;
-    const CHUNK = 12000;
+    const emit = (ev, x) => { for (const f of hs[ev]) try { f(x); } catch (e) { console.error(e); } };
+    const CHUNK = 12000; // big messages are cut up: message servers and some browsers limit the size
     let outSeq = 0, inSeq = 0, parts = [], heard = Date.now(), gap = null;
     const pending = new Map();
+    const direct = () => !!(L.dc && L.dc.readyState === 'open');
+    const viaDirect = s => { if (direct()) try { L.dc.send(s); } catch {} };
+    L.isDirect = direct;
     L.send = obj => {
       if (!L.open) return;
       const s = JSON.stringify(obj), n = Math.max(1, Math.ceil(s.length / CHUNK));
-      for (let i = 0; i < n; i++) send(L.peer, { k: 'd', q: outSeq++, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) });
+      for (let i = 0; i < n; i++) {
+        const m = { k: 'd', q: outSeq++, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) };
+        viaDirect(JSON.stringify(m));
+        send(L.peer, m);
+      }
     };
     function piece(m) {
       if (m.i === 0) parts = [];
@@ -1698,178 +1708,123 @@ async function openNode(code, isHost) {
       if (m.i !== m.n - 1) return;
       const s = parts.join(''); parts = [];
       let obj; try { obj = JSON.parse(s); } catch { return; }
-      L.emit('data', obj);
+      emit('data', obj);
     }
     function flush() {
-      while (pending.has(inSeq)) { const m = pending.get(inSeq); pending.delete(inSeq); inSeq++; piece(m); }
+      while (pending.has(inSeq)) { const m = pending.get(inSeq); pending.delete(inSeq); inSeq++; if (!L.closed) piece(m); }
       clearTimeout(gap); gap = null;
-      if (pending.size) gap = setTimeout(() => { inSeq = Math.min(...pending.keys()); parts = []; flush(); }, 4000); // a lost message: go on without it
+      if (pending.size) gap = setTimeout(() => { inSeq = Math.min(...pending.keys()); parts = []; flush(); }, 5000); // a lost message: go on without it
     }
     L.receive = m => {
+      if (L.closed) return;
       heard = Date.now();
       if (m.k === 'bye') return L.close(true);
-      if (m.k !== 'd' || !(m.q >= inSeq)) return;
+      if (m.k !== 'd' || !(m.q >= inSeq) || pending.has(m.q)) return; // the copy that came the other way already arrived
       pending.set(m.q, m);
       flush();
     };
-    const ping = setInterval(() => send(L.peer, { k: 'ping' }), 5000);
-    const watch = setInterval(() => { if (Date.now() - heard > 20000) L.close(true); }, 5000);
-    L.start = () => { if (L.open || L.closed) return; L.open = true; heard = Date.now(); L.emit('open'); };
+    L.attachDc = dc => {
+      L.dc = dc;
+      dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; } if (m && typeof m.k === 'string') L.receive(m); };
+      dc.onclose = () => { if (L.dc === dc) L.dc = null; };
+    };
+    const ping = setInterval(() => { send(L.peer, { k: 'ping' }); viaDirect('{"k":"ping"}'); }, 5000);
+    const watch = setInterval(() => { if (Date.now() - heard > 25000) L.close(true); }, 5000);
+    L.start = () => { if (L.open || L.closed) return; L.open = true; heard = Date.now(); emit('open'); };
     L.close = quiet => {
       if (L.closed) return;
       L.closed = true; L.open = false;
       clearInterval(ping); clearInterval(watch); clearTimeout(gap);
-      if (!quiet) send(L.peer, { k: 'bye' });
-      if (node.relays.get(L.peer) === L) node.relays.delete(L.peer);
-      L.emit('close');
-    };
-    node.relays.set(peerId, L);
-    return L;
-  }
-
-  function makeLink(peerId, pc) {
-    const L = linkBase(peerId), parts = new Map(), emit = L.emit;
-    L.pc = pc; L.dc = null;
-    const CHUNK = 16000; // big messages are cut up: some browsers only take 64 KB at once
-    L.send = obj => {
-      if (!L.open || L.dc.readyState !== 'open') return;
-      try {
-        const s = JSON.stringify(obj);
-        if (s.length <= CHUNK) return L.dc.send(s);
-        const cid = uid(), n = Math.ceil(s.length / CHUNK);
-        for (let i = 0; i < n; i++) L.dc.send(JSON.stringify({ __c: cid, i, n, d: s.slice(i * CHUNK, (i + 1) * CHUNK) }));
-      } catch (e) { console.warn('send failed', e); }
-    };
-    L.close = () => {
-      if (L.closed) return;
-      L.closed = true; L.open = false;
-      try { L.dc && L.dc.close(); } catch {}
-      try { pc.close(); } catch {}
+      if (!quiet) { send(L.peer, { k: 'bye' }); viaDirect('{"k":"bye"}'); }
+      setTimeout(() => { try { L.dc && L.dc.close(); } catch {} try { L.pc && L.pc.close(); } catch {} }, quiet ? 0 : 300);
       if (node.links.get(L.peer) === L) node.links.delete(L.peer);
       emit('close');
     };
-    L.attach = dc => {
-      L.dc = dc;
-      dc.onopen = () => { L.open = true; emit('open'); };
-      dc.onclose = () => L.close();
-      dc.onmessage = e => {
-        let m; try { m = JSON.parse(e.data); } catch { return; }
-        if (m && m.__c) {
-          const p = parts.get(m.__c) || []; p[m.i] = m.d; parts.set(m.__c, p);
-          if (p.filter(x => x !== undefined).length < m.n) return;
-          parts.delete(m.__c);
-          try { m = JSON.parse(p.join('')); } catch { return; }
-        }
-        emit('data', m);
-      };
-    };
-    let lost = null;
-    pc.onconnectionstatechange = () => {
-      const s = pc.connectionState;
-      clearTimeout(lost);
-      if (s === 'failed' || s === 'closed') L.close();
-      else if (s === 'disconnected') lost = setTimeout(() => { if (pc.connectionState !== 'connected') L.close(); }, 10000);
-    };
+    node.links.set(peerId, L);
     return L;
   }
 
-  // host: someone sent an offer to join
-  async function hostOffer(m) {
-    if (!window.RTCPeerConnection || (node.relays.get(m.from) || {}).oid === m.oid) return; // no direct connections here, or this player already uses the fallback
-    const done = node.answers.get(m.from);
-    if (done && done.oid === m.oid) { if (done.sdp) send(m.from, { k: 'answer', oid: m.oid, sdp: done.sdp }); return; } // they did not get the answer, send it again
-    const old = node.links.get(m.from);
-    if (old) old.close();
-    const entry = { oid: m.oid, sdp: null };
-    node.answers.set(m.from, entry);
-    let pc;
-    try { pc = new RTCPeerConnection({ iceServers: ICE_SERVERS }); } catch { return; }
-    const link = makeLink(m.from, pc);
-    node.links.set(m.from, link);
-    pc.ondatachannel = e => link.attach(e.channel);
+  // host: a player asks to join (sent again every few seconds until they hear back)
+  function hostJoin(m) {
+    const cur = node.links.get(m.from);
+    if (cur && cur.oid === m.oid) { send(m.from, { k: 'join-ok', oid: m.oid }); return; } // they did not get the reply
+    if (cur) cur.close(true);
+    const L = makeLink(m.from, m.oid);
+    if (node.onConnection) node.onConnection(L);
+    L.start();
+    send(m.from, { k: 'join-ok', oid: m.oid });
+    const early = node.early.get(m.from);
+    if (early && early.oid === m.oid) { node.early.delete(m.from); hostDirect(early); }
+  }
+
+  // host: the player also offers a direct connection, to make the game faster when their network allows it
+  async function hostDirect(m) {
+    if (!window.RTCPeerConnection) return;
+    const L = node.links.get(m.from);
+    if (!L || L.oid !== m.oid) { node.early.set(m.from, m); return; } // came before the join request
+    if (L.answer) { send(m.from, { k: 'answer', oid: m.oid, sdp: L.answer }); return; }
+    if (L.pc) return; // the answer is still being made
     try {
+      const pc = L.pc = newPC();
+      pc.ondatachannel = e => { if (!L.closed) L.attachDc(e.channel); };
       await pc.setRemoteDescription(m.sdp);
       await pc.setLocalDescription(await pc.createAnswer());
       await gathered(pc);
-      entry.sdp = pc.localDescription.toJSON();
-      if (node.destroyed || link.closed) return;
-      if (node.onConnection) node.onConnection(link);
-      send(m.from, { k: 'answer', oid: m.oid, sdp: entry.sdp });
-    } catch (e) { link.close(); }
+      if (L.closed) return pc.close();
+      L.answer = pc.localDescription.toJSON();
+      send(m.from, { k: 'answer', oid: m.oid, sdp: L.answer });
+    } catch {}
   }
 
-  // host: a player could not connect directly and asks to use the fallback
-  function hostRelay(m) {
-    const cur = node.relays.get(m.from);
-    if (cur && cur.oid === m.oid) { send(m.from, { k: 'relay-ok', oid: m.oid }); return; } // they did not get the reply
-    if (cur) cur.close(true);
-    const old = node.links.get(m.from);
-    if (old) old.close(); // the direct try did not work for them
-    const link = makeRelayLink(m.from);
-    link.oid = m.oid;
-    if (node.onConnection) node.onConnection(link);
-    link.start();
-    send(m.from, { k: 'relay-ok', oid: m.oid });
-  }
-
-  // player: reach the host, directly if possible, else through the message servers; resolves with an open link
+  // player: reach the host; resolves with an open link as soon as the host answers through a message server
   node.connect = () => new Promise(async (res, rej) => {
     const oid = uid();
-    let found = false, finished = false, direct = null, resend = null, relayResend = null, tm = null, toRelay = null;
-    const end = (err, link) => {
-      if (finished) return; finished = true;
-      clearInterval(resend); clearInterval(relayResend); clearTimeout(tm); clearTimeout(toRelay);
-      node.onAnswer = node.onRelayOk = null;
-      if (direct && direct !== link) direct.close();
-      if (err) rej(err); else res(link);
+    let L = null, pc = null, dc = null, offer = null, answered = false, done = false;
+    const ask = () => { if (!done) send('host', { k: 'join', oid }); };
+    const offerAgain = () => { if (offer && !answered && !(L && L.closed)) send('host', { ...offer }); };
+    const joinTimer = setInterval(ask, 2500);
+    const offerTimer = setInterval(offerAgain, 2500);
+    setTimeout(() => clearInterval(offerTimer), 25000); // no direct connection after that: the message servers carry the game
+    const tm = setTimeout(() => {
+      if (done) return;
+      done = true; clearInterval(joinTimer); clearInterval(offerTimer);
+      node.onJoinOk = node.onAnswer = null;
+      try { pc && pc.close(); } catch {}
+      rej(netErr('not-found'));
+    }, 12000);
+    node.onJoinOk = m => {
+      if (done || m.oid !== oid) return;
+      done = true; clearTimeout(tm); clearInterval(joinTimer);
+      L = makeLink(m.from, oid);
+      L.pc = pc;
+      if (dc && dc.readyState === 'open') L.attachDc(dc);
+      L.start();
+      res(L);
     };
-    const askRelay = () => {
-      if (relayResend || finished) return;
-      const ask = () => send('host', { k: 'relay', oid });
-      ask();
-      relayResend = setInterval(ask, 3000);
+    node.onAnswer = m => {
+      if (answered || m.oid !== oid || !pc) return;
+      answered = true; clearInterval(offerTimer);
+      pc.setRemoteDescription(m.sdp).catch(() => {});
     };
-    node.onRelayOk = m => {
-      if (m.oid !== oid || finished) return;
-      const link = makeRelayLink(m.from);
-      link.start();
-      end(null, link);
-    };
-    node.onAnswer = async m => {
-      if (found || m.oid !== oid || !direct) return;
-      found = true;
-      clearInterval(resend);
-      direct.peer = m.from;
-      try { await direct.pc.setRemoteDescription(m.sdp); } catch { return askRelay(); }
-      clearTimeout(tm);
-      tm = setTimeout(() => end(netErr('p2p')), 30000);
-      toRelay = setTimeout(askRelay, 7000); // found the host, but no direct way yet: use the fallback
-    };
-    tm = setTimeout(() => end(netErr('not-found')), 12000);
-    toRelay = setTimeout(askRelay, 6000); // the host may not allow direct connections at all
-    if (!window.RTCPeerConnection) return askRelay();
+    ask();
+    if (!window.RTCPeerConnection) return;
     try {
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
-      direct = makeLink('host', pc);
-      direct.attach(pc.createDataChannel('earthdrop', { ordered: true }));
-      direct.on('open', () => end(null, direct));
-      direct.on('close', () => { if (!finished) askRelay(); });
+      pc = newPC();
+      dc = pc.createDataChannel('earthdrop', { ordered: true });
+      dc.onopen = () => { if (L && !L.closed) L.attachDc(dc); };
       await pc.setLocalDescription(await pc.createOffer());
       await gathered(pc);
-      if (finished) return;
-      const offer = { k: 'offer', oid, sdp: pc.localDescription.toJSON() };
-      send('host', { ...offer });
-      resend = setInterval(() => send('host', { ...offer }), 3000); // a message server may have joined late or dropped it
-    } catch { askRelay(); }
+      offer = { k: 'offer', oid, sdp: pc.localDescription.toJSON() };
+      offerAgain();
+    } catch {}
   });
 
   node.destroy = () => {
     if (node.destroyed) return;
     node.destroyed = true;
-    for (const l of [...node.links.values(), ...node.relays.values()]) l.close();
+    for (const l of [...node.links.values()]) l.close();
     setTimeout(() => { for (const c of node.clients) c.close(); }, 800); // let the last messages go out first
   };
-  node.closeSignals = () => { for (const c of node.clients) c.close(); }; // a player needs them only to join
 
   // wait for at least one message server
   const ok = await Promise.race([node.ready.then(() => true), new Promise(r => setTimeout(() => r(false), 9000))]);
@@ -1917,7 +1872,6 @@ async function joinParty(code) {
     leaveNet();
     throw new Error(e.type === 'not-found' ? t('net.notFound', { code }) : e.type === 'p2p' ? t('net.p2pFail') : t('net.closedConn'));
   }
-  if (!conn.relay) node.closeSignals(); // the fallback still needs the message servers
   Net.hostConn = conn;
   await new Promise((res, rej) => {
     let done = false;
