@@ -166,6 +166,31 @@ select:disabled{opacity:.75}
 .mode.diff{min-height:0;padding:12px 14px}
 .mode.diff b::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--dc)}
 @media(max-width:560px){.diffs{grid-template-columns:minmax(0,1fr)}}
+.diffs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.diffs.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opts label.gone{display:none}
+/* Flags mode: a flag and a text box instead of Street View and the map */
+#flagBox{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:var(--bg);padding:86px 16px 76px;overflow:auto;pointer-events:auto}
+#flagBox[hidden]{display:none}
+.fcard{width:min(620px,100%);display:grid;gap:14px;justify-items:center;text-align:center}
+.fimg{display:block;max-width:100%;border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.35);outline:1px solid var(--line)}
+.fform{display:flex;gap:8px;width:100%}
+.fform input{flex:1;min-width:0;min-height:54px;font-size:20px;font-weight:700;padding:0 16px}
+.fform button{min-height:54px}
+.fform.shake{animation:fshake .4s}
+@keyframes fshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.ffeed{margin:0;min-height:24px;font-weight:800;color:var(--lead)}
+.ffeed.ok{color:#2ec27e}.ffeed.bad{color:#ff4d4f}
+.ffeed small{display:block;font-weight:700;color:var(--warm);margin-top:4px;font-size:15px}
+#fWait{margin:0;color:var(--mute);font-weight:700;min-height:20px}
+#game.flags #guessBox,#game.flags #resetBtn,#game.flags #skipBtn{display:none}
+@media(orientation:landscape) and (max-height:500px){#flagBox{padding:56px 12px 60px}.fcard{gap:8px}}
+#rflag{display:grid;place-items:center;min-height:0;padding:24px;background:var(--bg)}
+#rflag[hidden]{display:none}
+#rflag img{display:block;max-width:100%;border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.35);outline:1px solid var(--line)}
+#result.flags #rmap{display:none}
+.fkind{margin:6px 0 0;color:var(--warm);font-weight:800;font-size:14px}
+.fthumb{width:34px;height:auto;max-height:24px;object-fit:contain;border-radius:3px;flex:none}
 .startbar{display:flex;align-items:center;justify-content:center;gap:16px;padding:22px 0 8px;flex-wrap:wrap;text-align:center}
 .startbar button{min-width:260px}
 .startbar p{margin:0;color:var(--mute);font-weight:700;width:100%}
@@ -450,6 +475,18 @@ select:disabled{opacity:.75}
       <button id="guessBtn" class="go" disabled>Place a pin</button>
     </div>
   </div>
+  <div id="flagBox" hidden>
+    <div class="fcard">
+      <img id="fImg" class="fimg" alt="">
+      <form class="fform" id="fForm" autocomplete="off">
+        <input id="fIn" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the name…" data-i18n-ph="flag.type" aria-label="Your answer">
+        <button class="go" id="fGo" data-i18n="flag.answer">Answer</button>
+      </form>
+      <p class="ffeed" id="fFeed" aria-live="polite"></p>
+      <button type="button" class="ghost sm" id="fSkip" data-i18n="flag.giveUp">I don't know</button>
+      <p id="fWait"></p>
+    </div>
+  </div>
   <div id="loading">
     <div>
       <div class="spinner"></div>
@@ -460,6 +497,7 @@ select:disabled{opacity:.75}
 </section>
 
 <section id="result" class="screen" aria-label="Round results">
+  <div id="rflag" hidden></div>
   <div id="rmap"></div>
   <div class="rcard"><div class="rgrid" id="rGrid"></div></div>
 </section>
@@ -804,6 +842,43 @@ const STR = {
   'fin.change': ['Change mode', 'Mudar de modo', 'Cambiar modo', 'Сменить режим', '更换模式'],
   'fin.rounds': ['{n} rounds', '{n} rondas', '{n} rondas', 'Раундов: {n}', '{n} 回合'],
   'fin.hostCan': ['The host can start another game from the party room.', 'O anfitrião pode começar outro jogo a partir da sala.', 'El anfitrión puede empezar otra partida desde la sala.', 'Хозяин может начать новую игру из комнаты.', '房主可以在房间里开始新的一局。'],
+  'mode.flags.name': ['Flags', 'Bandeiras', 'Banderas', 'Флаги', '旗帜'],
+  'mode.flags.desc': ['See a flag, type whose it is', 'Vê uma bandeira e escreve de quem é', 'Mira una bandera y escribe de quién es', 'Увидь флаг и напиши, чей он', '看旗帜，写出它属于哪里'],
+  'mode.flags.hint': ['Whose flag is this?', 'De quem é esta bandeira?', '¿De quién es esta bandera?', 'Чей это флаг?', '这是哪里的旗帜？'],
+  'mode.flags.loading': ['Unfurling a flag…', 'A desfraldar uma bandeira…', 'Desplegando una bandera…', 'Разворачиваем флаг…', '正在展开一面旗帜…'],
+  'fdiff.normal.name': ['Normal', 'Normal', 'Normal', 'Обычный', '普通'],
+  'fdiff.normal.desc': ['Easy, medium and hard flags mixed', 'Bandeiras fáceis, médias e difíceis misturadas', 'Banderas fáciles, medias y difíciles mezcladas', 'Лёгкие, средние и сложные флаги вперемешку', '简单、中等、困难旗帜混合'],
+  'fdiff.easy.name': ['Easy', 'Fácil', 'Fácil', 'Лёгкий', '简单'],
+  'fdiff.easy.desc': ['Flags everyone knows', 'Bandeiras que toda a gente conhece', 'Banderas que todo el mundo conoce', 'Флаги, которые знают все', '人人都认识的旗帜'],
+  'fdiff.medium.name': ['Medium', 'Médio', 'Medio', 'Средний', '中等'],
+  'fdiff.medium.desc': ['Countries you know less well', 'Países menos conhecidos', 'Países menos conocidos', 'Страны, которые знают не все', '不太熟悉的国家'],
+  'fdiff.hard.name': ['Hard', 'Difícil', 'Difícil', 'Сложный', '困难'],
+  'fdiff.hard.desc': ['Tiny countries, regions, cities, and countries and empires that are gone', 'Países minúsculos, regiões, cidades, e países e impérios que já não existem', 'Países diminutos, regiones, ciudades, y países e imperios que ya no existen', 'Крошечные страны, регионы, города, а также исчезнувшие страны и империи', '小国、地区、城市，以及已经消失的国家和帝国'],
+  'flag.type': ['Type the name…', 'Escreve o nome…', 'Escribe el nombre…', 'Напиши название…', '输入名称…'],
+  'flag.answer': ['Answer', 'Responder', 'Responder', 'Ответить', '回答'],
+  'flag.giveUp': ["I don't know", 'Não sei', 'No lo sé', 'Не знаю', '我不知道'],
+  'flag.right': ['Correct!', 'Certo!', '¡Correcto!', 'Верно!', '答对了！'],
+  'flag.wrong': ['Not quite. 2 tries left', 'Não é bem isso. Restam 2 tentativas', 'No exactamente. Quedan 2 intentos', 'Не совсем. Осталось 2 попытки', '不太对。还剩 2 次机会'],
+  'flag.wrong1': ['Not quite. Last try', 'Não é bem isso. Última tentativa', 'No exactamente. Último intento', 'Не совсем. Последняя попытка', '不太对。最后一次机会'],
+  'flag.out': ['Out of tries', 'Acabaram as tentativas', 'Se acabaron los intentos', 'Попытки закончились', '机会用完了'],
+  'flag.hint': ['Hint: {k}', 'Dica: {k}', 'Pista: {k}', 'Подсказка: {k}', '提示：{k}'],
+  'flag.k.c': ['a country', 'um país', 'un país', 'это страна', '一个国家'],
+  'flag.k.r': ['a region or territory', 'uma região ou território', 'una región o territorio', 'это регион или территория', '一个地区或领地'],
+  'flag.k.city': ['a city', 'uma cidade', 'una ciudad', 'это город', '一座城市'],
+  'flag.k.h': ['a country or empire that no longer exists', 'um país ou império que já não existe', 'un país o imperio que ya no existe', 'это страна или империя, которой больше нет', '一个已经不存在的国家或帝国'],
+  'flag.k.o': ['an organisation', 'uma organização', 'una organización', 'это организация', '一个组织'],
+  'flag.kind.c': ['Country', 'País', 'País', 'Страна', '国家'],
+  'flag.kind.r': ['Region or territory', 'Região ou território', 'Región o territorio', 'Регион или территория', '地区或领地'],
+  'flag.kind.city': ['City', 'Cidade', 'Ciudad', 'Город', '城市'],
+  'flag.kind.h': ['No longer exists', 'Já não existe', 'Ya no existe', 'Больше не существует', '已不存在'],
+  'flag.kind.o': ['Organisation', 'Organização', 'Organización', 'Организация', '组织'],
+  'flag.loadFail': ['Could not load the flags. Check your connection and try again.', 'Não foi possível carregar as bandeiras. Verifica a ligação e tenta outra vez.', 'No se pudieron cargar las banderas. Revisa tu conexión e inténtalo de nuevo.', 'Не удалось загрузить флаги. Проверь соединение и попробуй ещё раз.', '无法加载旗帜。请检查网络后重试。'],
+  'res.flagRight': ['Right!', 'Certo!', '¡Correcto!', 'Верно!', '答对了！'],
+  'res.flagWrong': ['Wrong.', 'Errado.', 'Incorrecto.', 'Неверно.', '答错了。'],
+  'res.youTyped': ['You wrote {a}.', 'Escreveste {a}.', 'Escribiste {a}.', 'Ты написал(а) {a}.', '你写的是 {a}。'],
+  'res.readMore': ['Read about it', 'Saber mais', 'Leer más', 'Подробнее', '了解更多'],
+  'fin.right': ['right', 'certo', 'correcto', 'верно', '正确'],
+  'fin.wrong': ['wrong', 'errado', 'incorrecto', 'неверно', '错误'],
   'u.m': ['m', 'm', 'm', 'м', '米'],
   'u.km': ['km', 'km', 'km', 'км', '公里']
 };
@@ -1201,6 +1276,7 @@ const ICONS = {
   lighthouse: '<path d="M8.5 21l1.8-11h3.4l1.8 11zM7 21h10M10 6h4v4h-4zM12 3v3M5 5.5l3 1.5M19 5.5l-3 1.5"/>',
   stadium: '<path d="M3 10c0-1.9 4-3.4 9-3.4s9 1.5 9 3.4v5.5c0 1.9-4 3.4-9 3.4s-9-1.5-9-3.4z"/><path d="M3 10c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4M5 3v4.5M19 3v4.5M4 3h2M18 3h2"/>',
   fuel: '<path d="M5 21V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V21M3.5 21h12M5 10h9M14 9l3 2.5v6a1.5 1.5 0 0 0 3 0v-8L17 6.5"/>',
+  flag: '<path d="M5 21V3.5M5 4.5c2.5-1.3 5-1.3 7.5 0s5 1.3 7.5 0v8.5c-2.5 1.3-5 1.3-7.5 0s-5-1.3-7.5 0"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.2 4.9 2.4 5.5 5.8"/>',
   join: '<path d="M10 17l5-5-5-5M15 12H3M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/>'
 };
@@ -1213,7 +1289,8 @@ const MODES = [
   { id: 'wc', name: 'Public toilets', desc: 'Find the loo, then guess', icon: 'wc', hint: 'A public toilet is nearby', what: 'public toilet', loading: 'Looking for a toilet…', radius: 60, pitch: -2 },
   { id: 'lighthouse', name: 'Lighthouses', desc: 'Coastlines, cliffs and beacons', icon: 'lighthouse', hint: 'A lighthouse is nearby', what: 'lighthouse', loading: 'Following the coast…', radius: 600, pitch: 6 },
   { id: 'stadium', name: 'Stadiums', desc: 'Football grounds big and small', icon: 'stadium', hint: 'You are next to a stadium', what: 'stadium', loading: 'Looking for a stadium…', radius: 250, pitch: 4 },
-  { id: 'fuel', name: 'Gas stations', desc: 'Fill up the tank, then guess', icon: 'fuel', hint: "You're at a gas station", what: 'gas station', loading: 'Looking for a gas station…', radius: 70, pitch: 0 }
+  { id: 'fuel', name: 'Gas stations', desc: 'Fill up the tank, then guess', icon: 'fuel', hint: "You're at a gas station", what: 'gas station', loading: 'Looking for a gas station…', radius: 70, pitch: 0 },
+  { id: 'flags', name: 'Flags', desc: 'See a flag, type whose it is', icon: 'flag', hint: 'Whose flag is this?', loading: 'Unfurling a flag…' } // no Street View: see the Flags section
 ];
 // Shown texts come from STR in the chosen language ('a' is the "A landfill" line on the results).
 for (const m of MODES) for (const f of ['name', 'desc', 'hint', 'loading', 'a']) Object.defineProperty(m, f, { get: () => tOpt(`mode.${m.id}.${f}`), enumerable: true, configurable: true });
@@ -1225,6 +1302,10 @@ const DIFFS = [
 ];
 for (const d of DIFFS) for (const f of ['name', 'desc']) Object.defineProperty(d, f, { get: () => t(`diff.${d.id}.${f}`), enumerable: true });
 const diffOf = id => DIFFS.find(d => d.id === id) || DIFFS[1];
+// The Flags mode has its own four levels (Normal mixes the other three).
+const FLAG_DIFFS = [{ id: 'normal', color: '#3d8bff' }, { id: 'easy', color: '#2ec27e' }, { id: 'medium', color: '#f5b700' }, { id: 'hard', color: '#ff4d4f' }];
+for (const d of FLAG_DIFFS) for (const f of ['name', 'desc']) Object.defineProperty(d, f, { get: () => t(`fdiff.${d.id}.${f}`), enumerable: true });
+const fdiffOf = id => FLAG_DIFFS.find(d => d.id === id) || FLAG_DIFFS[0];
 const COLORS = ['#ff5a3c', '#3d8bff', '#2ec27e', '#f5b700', '#a970ff', '#ff4fa3', '#14c2b8', '#ff9f1c', '#9bd13b', '#6b7bff'];
 const safeColor = c => COLORS.includes(c) ? c : COLORS[1];
 // Profile pictures: [id, image]. This line is written by avatars/build-avatars.ps1 from the pictures in the avatars folder.
@@ -1273,7 +1354,7 @@ let me = store.get('profile', null);
 let cfg = store.get('config', {});
 const legacy = store.get('settings', {});
 if (legacy.key && !cfg.mapsKey) { cfg.mapsKey = legacy.key; store.set('config', cfg); }
-let partySettings = Object.assign({ mode: 'classic', map: 'world', rounds: 5, time: 0, diff: 'medium' }, store.get('partySettings', {}));
+let partySettings = Object.assign({ mode: 'classic', map: 'world', rounds: 5, time: 0, diff: 'medium', fdiff: 'normal' }, store.get('partySettings', {}));
 if (partySettings.mode === 'bins') partySettings.mode = 'dump'; // the trash bin mode became landfills
 if (!MODES.some(m => m.id === partySettings.mode)) partySettings.mode = 'classic';
 if (!validMap(partySettings.map)) partySettings.map = 'world';
@@ -1338,6 +1419,7 @@ function applyStatic() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
   for (const el of document.querySelectorAll('[data-i18n-aria]')) el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  for (const el of document.querySelectorAll('[data-i18n-ph]')) { el.placeholder = t(el.dataset.i18nPh); el.setAttribute('aria-label', t(el.dataset.i18nPh)); }
 }
 // Switching language redraws whatever is on screen. Places already revealed keep the language they were shown in.
 function setLang(l) {
@@ -1984,6 +2066,108 @@ function setSetting(k, v) {
   if (k === 'mode' || k === 'map' || k === 'diff') schedulePrefetch();
 }
 
+// ================= Flags mode =================
+// flags.json (made by flags/build-flags.ps1) holds every flag: its picture, its level (t: 1 easy, 2 medium, 3 hard),
+// its kind, its name in each language and every name that counts as right. It is loaded only when Flags is played.
+let flagsP = null, FLAGS = null, FLAG_BY = {}, FLAG_KEYS = new Map();
+const usedFlags = new Set();
+// Answers are compared without accents, case, punctuation, spaces and little words, so "the netherlands" = "Netherlands".
+const FLAG_SKIP = new Set(['the', 'of', 'and', 'de', 'do', 'da', 'dos', 'das', 'del', 'la', 'las', 'los', 'el', 'le', 'les', 'y', 'e', 'et', 'und', 'и']);
+const FLAG_TITLES = new Set(['kingdom', 'republic', 'empire', 'federal', 'federation', 'democratic', 'socialist', 'people', 'peoples', 'islamic', 'dynasty', 'state', 'commonwealth', 'grand', 'duchy', 'principality', 'city', 'reino', 'republica', 'imperio', 'estado', 'cidade', 'ciudad', 'королевство', 'республика', 'империя', 'государство', 'город']);
+const flagWords = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ё/g, 'е').replace(/\bsaint\b|\bsankt\b|\bsainte\b/g, 'st').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' ').filter(w => w && !FLAG_SKIP.has(w));
+const flagKey = s => flagWords(s).join('');
+function prepFlag(f) {
+  // An SVG without its own width and height gets them from its viewBox, so the picture knows its proportions.
+  if (f.svg) f.svg = f.svg.replace(/<svg\b[^>]*>/, tag => {
+    const vb = tag.match(/viewBox\s*=\s*["']\s*[-\d.e]+[\s,]+[-\d.e]+[\s,]+([\d.e]+)[\s,]+([\d.e]+)/i);
+    if (!vb || (/\swidth\s*=\s*["'][\d.]+(px)?["']/.test(tag) && /\sheight\s*=\s*["'][\d.]+(px)?["']/.test(tag))) return tag;
+    return tag.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/g, '').replace(/^<svg/, `<svg width="${vb[1]}" height="${vb[2]}"`);
+  });
+  f.src = f.svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(f.svg) : f.img;
+  delete f.svg;
+  delete f.img;
+  const names = [...(f.a || []), ...Object.values(f.n || {})];
+  if (f.iso && f.k === 'c') for (const l of LANGS) { try { names.push(new Intl.DisplayNames([l[2]], { type: 'region' }).of(f.iso)); } catch {} }
+  f.keys = new Set();
+  for (const n of names) {
+    const w = flagWords(n);
+    if (!w.length) continue;
+    f.keys.add(w.join(''));
+    const core = w.filter(x => !FLAG_TITLES.has(x)).join(''); // "Kingdom of Prussia" also counts as "Prussia"
+    if (core.length >= 4) f.keys.add(core);
+  }
+  return f;
+}
+function loadFlags() {
+  if (!flagsP) {
+    flagsP = fetch('flags.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
+      FLAGS = j.flags.map(prepFlag);
+      FLAG_BY = Object.fromEntries(FLAGS.map(f => [f.id, f]));
+      FLAG_KEYS = new Map();
+      for (const f of FLAGS) for (const k of f.keys) { if (!FLAG_KEYS.has(k)) FLAG_KEYS.set(k, new Set()); FLAG_KEYS.get(k).add(f.id); }
+      return FLAGS;
+    });
+    flagsP.catch(() => { flagsP = null; });
+  }
+  return flagsP;
+}
+// The flag's name in the chosen language: the browser's own country names for countries, else the flag file's.
+function flagName(f) {
+  if (!f) return '?';
+  return (f.k === 'c' && f.iso && regionName(f.iso)) || (f.n && (f.n[lang] || f.n.en)) || f.id;
+}
+// Typos between two words: a missing, extra or wrong letter counts 1, and so do two swapped letters ("frnace").
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+// Right when the answer is one of the flag's names, or one small typo away from one (two for long names),
+// unless it is exactly the name of a different flag (Austria is not Australia, Niger is not Nigeria).
+function flagMatches(f, text) {
+  const k = flagKey(text);
+  if (!f || !k) return false;
+  if (f.keys.has(k)) return true;
+  const other = FLAG_KEYS.get(k);
+  if (other && !other.has(f.id)) return false;
+  for (const name of f.keys) {
+    if (name.length < 5) continue;
+    if (lev(k, name) <= (name.length >= 10 ? 2 : 1)) return true;
+  }
+  return false;
+}
+// Normal mixes the three levels: each round picks a level, then a flag not shown yet in this session.
+function pickFlag(level) {
+  const tier = { easy: 1, medium: 2, hard: 3 }[level] || 1 + Math.floor(Math.random() * 3);
+  let pool = FLAGS.filter(f => f.t === tier && !usedFlags.has(f.id));
+  if (!pool.length) { for (const f of FLAGS) if (f.t === tier) usedFlags.delete(f.id); pool = FLAGS.filter(f => f.t === tier); }
+  const f = pool[Math.floor(Math.random() * pool.length)];
+  usedFlags.add(f.id);
+  return f;
+}
+// 5000 on the first try, 3500 on the second, 2000 on the third; slow answers lose up to 40%.
+function flagPoints(g) {
+  const base = [5000, 3500, 2000][Math.min(3, Math.max(1, g.tries)) - 1];
+  const secs = Math.max(0, g.ms / 1000 - 5);
+  return Math.round(base * Math.max(0.6, 1 - secs / 100));
+}
+// Every flag is drawn as large as fits, whatever its shape (square Switzerland, tall Nepal, long Qatar).
+function sizeFlag(img, maxW, maxH) {
+  const r = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1.5;
+  const w = Math.max(60, Math.min(maxW, maxH * r));
+  img.style.width = Math.round(w) + 'px';
+  img.style.height = Math.round(w / r) + 'px';
+}
+const wikiLink = f => {
+  const l = f.w && f.w[lang] ? lang : 'en';
+  return f.w && f.w[l] ? `https://${l}.wikipedia.org/wiki/${encodeURIComponent(f.w[l].replace(/ /g, '_'))}` : '';
+};
+
 // ================= Google Street View =================
 let gm = null, loadedKey = null, authFailed = false, panorama = null, svc = null;
 const keyMode = () => !!loadedKey && !authFailed;
@@ -2107,7 +2291,7 @@ function poisFor(mode, map) {
 }
 // Which modes can be played on a map. Only a region or city of Portugal can be too small for some of them.
 function modeOk(id, map) {
-  if (!String(map).startsWith('p:') || id === 'classic') return true;
+  if (!String(map).startsWith('p:') || id === 'classic' || id === 'flags') return true;
   if (id === 'famous') return landmarksFor(map).list.length >= 4;
   return poisFor(modeOf(id), map).length >= 5;
 }
@@ -2115,6 +2299,7 @@ function fixSettings(s) {
   if (!validMap(s.map)) s.map = 'world';
   if (!MODES.some(m => m.id === s.mode) || !modeOk(s.mode, s.map)) s.mode = 'classic';
   if (!DIFFS.some(d => d.id === s.diff)) s.diff = 'medium';
+  if (!FLAG_DIFFS.some(d => d.id === s.fdiff)) s.fdiff = 'normal';
   return s;
 }
 async function poiSpot(mode, map, hard) {
@@ -2411,7 +2596,13 @@ function renderParty() {
     const ok = modeOk(m.id, st.map);
     return `<button class="mode${ok ? '' : ' off'}" data-mode="${m.id}" aria-pressed="${st.mode === m.id}" ${host && ok ? '' : 'disabled'}>${icon(m.icon)}<b>${esc(m.name)}</b><span>${esc(ok ? m.desc : t('party.notEnough'))}</span></button>`;
   }).join('');
-  $('diffs').innerHTML = DIFFS.map(d => `<button class="mode diff" style="--dc:${d.color}" data-diff="${d.id}" aria-pressed="${diffOf(st.diff).id === d.id}" ${host ? '' : 'disabled'}><b>${esc(d.name)}</b><span>${esc(d.desc)}</span></button>`).join('');
+  const flags = st.mode === 'flags';
+  $('diffs').classList.toggle('four', flags);
+  $('diffs').innerHTML = flags
+    ? FLAG_DIFFS.map(d => `<button class="mode diff" style="--dc:${d.color}" data-fdiff="${d.id}" aria-pressed="${fdiffOf(st.fdiff).id === d.id}" ${host ? '' : 'disabled'}><b>${esc(d.name)}</b><span>${esc(d.desc)}</span></button>`).join('')
+    : DIFFS.map(d => `<button class="mode diff" style="--dc:${d.color}" data-diff="${d.id}" aria-pressed="${diffOf(st.diff).id === d.id}" ${host ? '' : 'disabled'}><b>${esc(d.name)}</b><span>${esc(d.desc)}</span></button>`).join('');
+  $('mapSel').closest('label').classList.toggle('gone', flags); // flags have no map
+  if (flags) loadFlags().catch(() => {}); // every player loads the flags while waiting
   $('mapSel').value = st.map;
   $('roundsSel').value = String(st.rounds);
   $('timeSel').value = String(st.time);
@@ -2422,7 +2613,11 @@ function renderParty() {
 }
 $('players').onclick = e => { if (e.target.closest('[data-edit]')) openProfile(); };
 $('modes').onclick = e => { const b = e.target.closest('[data-mode]'); if (b && !b.disabled) setSetting('mode', b.dataset.mode); };
-$('diffs').onclick = e => { const b = e.target.closest('[data-diff]'); if (b && !b.disabled) setSetting('diff', b.dataset.diff); };
+$('diffs').onclick = e => {
+  const b = e.target.closest('[data-diff],[data-fdiff]');
+  if (!b || b.disabled) return;
+  if (b.dataset.fdiff) setSetting('fdiff', b.dataset.fdiff); else setSetting('diff', b.dataset.diff);
+};
 $('mapSel').onchange = () => setSetting('map', $('mapSel').value);
 $('roundsSel').onchange = () => setSetting('rounds', +$('roundsSel').value);
 $('timeSel').onchange = () => setSetting('time', +$('timeSel').value);
@@ -2442,6 +2637,7 @@ const spotKey = st => st.mode + '|' + st.map + (st.diff === 'hard' ? '|hard' : '
 function schedulePrefetch() { clearTimeout(prefetchT); prefetchT = setTimeout(hostPrefetch, 400); }
 function hostPrefetch() {
   if (!Net.host || !P || P.phase === 'game') return;
+  if (P.settings.mode === 'flags') { loadFlags().catch(() => {}); return; }
   const key = spotKey(P.settings);
   if (partyPre && partyPre.key === key) { if (partyPre.spot) broadcast({ t: 'pre', spot: spotPayload(partyPre.spot) }); return; }
   const job = { key, spot: null, promise: findSpot(P.settings) };
@@ -2456,7 +2652,9 @@ function hostStart() {
   if (!Net.host || !P) return;
   fixSettings(P.settings);
   H = { round: 0, rounds: P.settings.rounds, totals: {}, guesses: {}, spot: null, next: null, timer: null, nextTimer: null, ended: 0, token: 0, scale: scaleFor(P.settings) * (P.settings.diff === 'hard' ? 0.5 : P.settings.diff === 'medium' ? 1.5 : 1), diff: diffOf(P.settings.diff).id, deadline: 0 };
-  if (H.diff === 'easy') loadCountries().catch(() => {});
+  H.flags = P.settings.mode === 'flags';
+  H.fdiff = fdiffOf(P.settings.fdiff).id;
+  if (H.diff === 'easy' && !H.flags) loadCountries().catch(() => {});
   clearTimeout(prefetchT);
   if (partyPre && partyPre.key === spotKey(P.settings)) H.next = partyPre.promise;
   partyPre = null;
@@ -2474,7 +2672,19 @@ async function hostNextRound(reroll) {
   H.guesses = {};
   H.spot = null;
   H.deadline = 0;
-  broadcast({ t: 'loading', round: H.round, rounds: H.rounds, mode: P.settings.mode, map: P.settings.map, diff: H.diff });
+  broadcast({ t: 'loading', round: H.round, rounds: H.rounds, mode: P.settings.mode, map: P.settings.map, diff: H.diff, fdiff: H.fdiff });
+  if (H.flags) {
+    let f = null;
+    try { await loadFlags(); f = pickFlag(H.fdiff); } catch {}
+    if (!H || token !== H.token) return;
+    if (!f) { broadcast({ t: 'loadError', message: t('flag.loadFail') }); return; }
+    H.spot = { flag: f.id };
+    H.roundAt = Date.now();
+    const time = P.settings.time;
+    if (time) { H.deadline = Date.now() + (time + 3) * 1000; armTimer(); }
+    broadcast({ t: 'round', round: H.round, rounds: H.rounds, mode: 'flags', map: P.settings.map, diff: H.diff, fdiff: H.fdiff, time, flag: f.id });
+    return;
+  }
   let spot = null, err = null;
   try { spot = await H.next; } catch {}
   // a hiccup at Google is retried quietly a few times before anyone sees an error
@@ -2504,9 +2714,14 @@ const spotPayload = s => ({ pano: s.pano, lat: s.lat, lng: s.lng, heading: s.hea
 function armTimer() { clearTimeout(H.timer); if (H.deadline) H.timer = setTimeout(hostEndRound, Math.max(0, H.deadline - Date.now())); }
 function hostGuess(from, msg) {
   if (!H || !H.spot || msg.round !== H.round || H.guesses[from] || H.ended === H.round || !(from in H.totals)) return;
-  const lat = +msg.lat, lng = +msg.lng;
-  if (!isFinite(lat) || !isFinite(lng)) return;
-  H.guesses[from] = { lat: Math.max(-85, Math.min(85, lat)), lng: ((lng + 540) % 360) - 180, c: typeof msg.c === 'string' ? msg.c.slice(0, 80) : null };
+  if (H.spot.flag) {
+    // each player's own page checks the answer (it gives instant "try again"); the host keeps the text, tries and time
+    H.guesses[from] = { text: typeof msg.text === 'string' ? msg.text.slice(0, 60) : '', ok: msg.ok === true, tries: Math.min(3, Math.max(1, +msg.tries || 1)), ms: Date.now() - H.roundAt };
+  } else {
+    const lat = +msg.lat, lng = +msg.lng;
+    if (!isFinite(lat) || !isFinite(lng)) return;
+    H.guesses[from] = { lat: Math.max(-85, Math.min(85, lat)), lng: ((lng + 540) % 360) - 180, c: typeof msg.c === 'string' ? msg.c.slice(0, 80) : null };
+  }
   broadcast({ t: 'guessed', id: from });
   const ap = activePlayers();
   if (ap.every(p => H.guesses[p.id])) return hostEndRound();
@@ -2521,6 +2736,17 @@ async function hostEndRound() {
   clearTimeout(H.timer);
   const s = H.spot, round = H.round, easy = H.diff === 'easy';
   const guesses = { ...H.guesses };
+  if (s.flag) {
+    const results = activePlayers().map(p => {
+      const g = guesses[p.id] || null, ok = !!(g && g.ok), pts = ok ? flagPoints(g) : 0;
+      H.totals[p.id] += pts;
+      return { id: p.id, guess: g, pts, ok, total: H.totals[p.id] };
+    });
+    const last = round >= H.rounds;
+    broadcast({ t: 'reveal', round, rounds: H.rounds, mode: 'flags', diff: H.diff, fdiff: H.fdiff, flag: s.flag, results, next: AUTO_NEXT, last });
+    H.nextTimer = setTimeout(last ? hostFinal : () => hostNextRound(), AUTO_NEXT * 1000);
+    return;
+  }
   const place = await s.placeP;
   // Easy: the right country scores 5000, any other country 0.
   let answer = null;
@@ -2553,7 +2779,7 @@ function hostFinal() {
   const standings = activePlayers().map(p => ({ id: p.id, total: H.totals[p.id] })).sort((a, b) => b.total - a.total);
   P.phase = 'final';
   sendParty();
-  broadcast({ t: 'final', standings, rounds: H.rounds, mode: P.settings.mode, map: P.settings.map, diff: H.diff });
+  broadcast({ t: 'final', standings, rounds: H.rounds, mode: P.settings.mode, map: P.settings.map, diff: H.diff, fdiff: H.fdiff });
   schedulePrefetch(); // ready for "Play again"
 }
 function hostToParty() {
@@ -2600,6 +2826,8 @@ function clearRound(keepPre) {
   if (!keepPre) { pre = null; pendingPre = null; }
   $('view').replaceChildren(...(pre ? [pre.frame] : []));
   panorama = null;
+  $('flagBox').hidden = true;
+  $('game').classList.remove('flags');
 }
 function setLoading(text, isError = false, hostCanRetry = false) {
   const el = $('loading');
@@ -2614,10 +2842,13 @@ function clientLoading(msg) {
   if (msg.round === 1 && (!C || C.round !== 1)) { myTotal = 0; revealLog = []; }
   if (current !== 'game') show('game');
   viewToken++;
-  C = { round: msg.round, rounds: msg.rounds, mode: msg.mode, map: msg.map, diff: diffOf(msg.diff).id, spot: null, guessed: new Set(), myGuess: null, pinLocked: true, deadline: 0, expired: false };
+  C = { round: msg.round, rounds: msg.rounds, mode: msg.mode, map: msg.map, diff: diffOf(msg.diff).id, fdiff: fdiffOf(msg.fdiff).id, spot: null, guessed: new Set(), myGuess: null, pinLocked: true, deadline: 0, expired: false };
   clearInterval(tick);
   clearInterval(cdTimer);
   $('hTimer').hidden = true;
+  $('game').classList.toggle('flags', msg.mode === 'flags');
+  $('flagBox').hidden = true;
+  if (msg.mode === 'flags') loadFlags().catch(() => {});
   setLoading(msg.mode === 'classic' && validMap(msg.map) && msg.map !== 'world' ? t('game.findingIn', { map: mapName(msg.map) }) : modeOf(msg.mode).loading || t('game.finding'));
   resetGuess();
   hud();
@@ -2628,6 +2859,7 @@ function clientLoadError(msg) {
 }
 async function clientRound(msg) {
   if (!C || C.round !== msg.round) clientLoading(msg);
+  if (msg.mode === 'flags') return flagRound(msg);
   C.spot = msg.spot;
   C.time = msg.time;
   C.guessed = new Set();
@@ -2651,7 +2883,8 @@ function hud() {
   if (!C) return;
   $('hRound').textContent = `${C.round} / ${C.rounds}`;
   $('hScore').textContent = fmtN(myTotal);
-  $('hint').textContent = [modeOf(C.mode).hint, C.diff === 'easy' ? t('game.whichCountry') : C.diff === 'hard' ? t('game.hardMode') : ''].filter(Boolean).join('  ·  ');
+  $('hint').textContent = C.mode === 'flags' ? `${modeOf('flags').hint}  ·  ${fdiffOf(C.fdiff).name}`
+    : [modeOf(C.mode).hint, C.diff === 'easy' ? t('game.whichCountry') : C.diff === 'hard' ? t('game.hardMode') : ''].filter(Boolean).join('  ·  ');
   const solo = Net.solo, host = Net.host;
   $('skipBtn').hidden = !host;
   $('quitBtn').textContent = t(solo ? 'game.menu' : host ? 'game.endGame' : 'game.leave');
@@ -2672,6 +2905,11 @@ function resetGuess() {
 function updateGuessBtn() {
   const b = $('guessBtn');
   const easy = C && C.diff === 'easy';
+  if (C && C.flag) { // Flags mode: a line under the answer box says who we are waiting for
+    const waiting = P ? P.players.filter(p => !C.guessed.has(p.id)).length : 0;
+    $('fWait').textContent = !C.myGuess ? '' : waiting ? (waiting > 1 ? t('game.waitMany', { n: waiting }) : t('game.waitOne')) : '';
+    return;
+  }
   if (!C) { b.disabled = true; b.textContent = t('game.placePin'); return; }
   if (C.myGuess) {
     const waiting = P ? P.players.filter(p => !C.guessed.has(p.id)).length : 0;
@@ -2713,10 +2951,110 @@ function drawTimer() {
   if (left <= 0 && !C.expired) {
     C.expired = true;
     clearInterval(tick);
+    if (C.flag && !C.myGuess) { const tx = $('fIn').value.trim(); flagDone(tx, !!tx && flagMatches(FLAG_BY[C.flag], tx), true); } // what was typed still counts
     if (guess && !C.myGuess) submitGuess();
     C.pinLocked = true;
     updateGuessBtn();
   }
+}
+
+// ----- Flags mode: a flag, a text box, three tries -----
+async function flagRound(msg) {
+  C.flag = msg.flag;
+  C.spot = { flag: msg.flag };
+  C.time = msg.time;
+  C.guessed = new Set();
+  C.myGuess = null;
+  C.expired = false;
+  C.shownAt = 0;
+  C.tries = 0;
+  renderStrip();
+  const token = ++viewToken;
+  let f = null;
+  try { await loadFlags(); f = FLAG_BY[msg.flag]; } catch {}
+  if (token !== viewToken || !C) return;
+  if (!f) { setLoading(t('flag.loadFail'), true, Net.host); return; }
+  const img = $('fImg');
+  img.src = f.src;
+  try { await img.decode(); } catch {}
+  if (token !== viewToken || !C) return;
+  const short = innerHeight < 500;
+  sizeFlag(img, Math.min(520, innerWidth - 40), short ? innerHeight * 0.38 : Math.min(340, innerHeight * 0.42));
+  $('fIn').value = '';
+  $('fIn').disabled = $('fGo').disabled = $('fSkip').disabled = false;
+  $('fFeed').className = 'ffeed';
+  $('fFeed').textContent = '';
+  $('fWait').textContent = '';
+  $('flagBox').hidden = false;
+  setLoading(null);
+  C.shownAt = Date.now();
+  C.pinLocked = false;
+  if (msg.time) C.deadline = Date.now() + msg.time * 1000;
+  startTick();
+  if (matchMedia('(hover:hover)').matches) $('fIn').focus(); // on phones the keyboard opens when they tap the box
+}
+function flagFeed(cls, text, hint) {
+  const el = $('fFeed');
+  el.className = 'ffeed ' + cls;
+  el.textContent = text;
+  if (hint) { const s = document.createElement('small'); s.textContent = hint; el.appendChild(s); }
+}
+function flagTry() {
+  if (!C || !C.flag || C.myGuess || C.pinLocked) return;
+  const text = $('fIn').value.trim();
+  if (!text) { $('fIn').focus(); return; }
+  const f = FLAG_BY[C.flag];
+  C.tries++;
+  if (flagMatches(f, text)) { flagDone(text, true); return; }
+  if (C.tries >= 3) { flagDone(text, false); return; }
+  const form = $('fForm');
+  form.classList.remove('shake');
+  void form.offsetWidth; // restart the shake
+  form.classList.add('shake');
+  flagFeed('bad', t(C.tries === 2 ? 'flag.wrong1' : 'flag.wrong'), t('flag.hint', { k: t('flag.k.' + f.k) }));
+  $('fIn').select();
+}
+function flagDone(text, ok, timeUp) {
+  if (!C || !C.flag || C.myGuess) return;
+  C.myGuess = { text, ok, tries: Math.max(1, C.tries + (timeUp && text ? 1 : 0)) };
+  $('fIn').disabled = $('fGo').disabled = $('fSkip').disabled = true;
+  if (ok) flagFeed('ok', t('flag.right'));
+  else flagFeed('bad', t(timeUp ? 'game.timeUp' : C.tries >= 3 ? 'flag.out' : 'res.flagWrong'));
+  act({ t: 'guess', round: C.round, text: text.slice(0, 60), ok, tries: Math.min(3, C.myGuess.tries) });
+  updateGuessBtn();
+}
+$('fForm').onsubmit = e => { e.preventDefault(); flagTry(); };
+$('fSkip').onclick = () => { if (C && C.flag && !C.myGuess && !C.pinLocked) { C.tries = Math.max(1, C.tries); flagDone('', false); } };
+function flagReveal(msg) {
+  const f = FLAG_BY[msg.flag];
+  const mine = msg.results.find(r => r.id === myId);
+  if (mine) myTotal = mine.total;
+  show('result');
+  $('result').classList.add('flags');
+  const rf = $('rflag');
+  rf.hidden = false;
+  rf.innerHTML = f ? `<img src="${esc(f.src)}" alt="${esc(flagName(f))}">` : '';
+  const ri = rf.querySelector('img');
+  if (ri) { const fitR = () => sizeFlag(ri, Math.min(620, rf.clientWidth - 48), Math.max(80, rf.clientHeight - 48)); if (ri.complete) requestAnimationFrame(fitR); else ri.onload = fitR; }
+  const board = msg.results.slice().sort((a, b) => b.total - a.total);
+  const g = mine && mine.guess;
+  const link = f && wikiLink(f);
+  $('rGrid').innerHTML = `
+    <div>
+      <p class="where"><b>${esc(flagName(f))}</b></p>
+      ${f ? `<p class="fkind">${esc(t('flag.kind.' + f.k))}</p>` : ''}
+      <p class="pts">${mine ? fmtN(mine.pts) : '0'} <small>${esc(t('res.pts'))}&ensp;·&ensp;${esc(t('res.roundOf', { r: msg.round, n: msg.rounds }))}</small></p>
+      <p class="dist">${!g || !g.text ? (g && g.ok === false && !g.text ? `<span style="color:#ff4d4f;font-weight:900">${esc(t('res.flagWrong'))}</span>` : esc(t('res.noGuess'))) : mine.ok ? `<span style="color:#2ec27e;font-weight:900">${esc(t('res.flagRight'))}</span>` : `<span style="color:#ff4d4f;font-weight:900">${esc(t('res.flagWrong'))}</span> ${t('res.youTyped', { a: `<b>${esc(g.text)}</b>` })}`}</p>
+    </div>
+    <div>${board.length > 1 ? `<ol class="board">${board.map((r, i) => { const p = playerById(r.id); return `<li class="${r.id === myId ? 'me' : ''}" style="--c:${safeColor(p.color)}"><span class="rk">${i + 1}</span>${avatarHTML(p, 'xs')}<span class="nm">${esc(p.name)}</span><span class="plus">+${fmtN(r.pts)}</span><span class="tot">${fmtN(r.total)}</span></li>`; }).join('')}</ol>` : `<p class="where"><b>${fmtN(myTotal)}</b>${esc(t('res.totalSoFar'))}</p>`}</div>
+    <div class="next">
+      <p id="cdLabel">${esc(t(msg.last ? 'res.finalIn' : 'res.nextIn'))}<b id="cdNum">${msg.next}</b></p>
+      <div class="cdbar"><i id="cdBar"></i></div>
+      ${Net.host ? `<button class="go" id="skipWaitBtn">${esc(t(msg.last ? 'res.seeNow' : 'res.startNow'))}</button>` : ''}
+      ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(t('res.readMore'))}</a>` : ''}
+    </div>`;
+  if (Net.host) { $('skipWaitBtn').onclick = hostSkipWait; $('skipWaitBtn').focus(); }
+  countdown(msg.next);
 }
 
 // ----- results -----
@@ -2730,6 +3068,13 @@ function clientReveal(msg) {
   clearInterval(tick);
   if (C) C.pinLocked = true;
   revealLog.push(msg);
+  if (msg.mode === 'flags') {
+    $('flagBox').hidden = true;
+    loadFlags().then(() => { if (revealLog[revealLog.length - 1] === msg) flagReveal(msg); }, () => flagReveal(msg));
+    return;
+  }
+  $('result').classList.remove('flags');
+  $('rflag').hidden = true;
   const mine = msg.results.find(r => r.id === myId);
   if (mine) myTotal = mine.total;
   show('result');
@@ -2811,7 +3156,9 @@ function clientFinal(msg) {
   let body;
   if (solo) {
     body = `<div class="soloScore"><b>${fmtN(st[0].total)}</b>${esc(t('fin.outOf', { max: fmtN(max) }))}</div>
-      <ol class="standings">${revealLog.map(r => { const m = r.results.find(x => x.id === myId) || { pts: 0, d: null }, pc = placeCountry(r.place); return `<li style="--c:${safeColor(me.color)}"><span class="rk">${r.round}</span>${icon(modeOf(r.mode).icon)}<span>${esc(r.poi || pc || t('fin.somewhere'))}${r.poi && pc ? `, ${esc(pc)}` : ''} <span style="color:var(--mute)">· ${!m.guess ? esc(t('fin.noGuess')) : r.diff === 'easy' ? esc(t(m.ok ? 'fin.rightC' : 'fin.wrongC')) : fmtKm(m.d)}</span></span><span class="tot">${fmtN(m.pts)}</span></li>`; }).join('')}</ol>`;
+      <ol class="standings">${revealLog.map(r => { const m = r.results.find(x => x.id === myId) || { pts: 0, d: null };
+        if (r.mode === 'flags') { const f = FLAG_BY[r.flag]; return `<li style="--c:${safeColor(me.color)}"><span class="rk">${r.round}</span>${f ? `<img class="fthumb" src="${esc(f.src)}" alt="">` : icon('flag')}<span>${esc(flagName(f))} <span style="color:var(--mute)">· ${esc(t(m.ok ? 'fin.right' : 'fin.wrong'))}</span></span><span class="tot">${fmtN(m.pts)}</span></li>`; }
+        const pc = placeCountry(r.place); return `<li style="--c:${safeColor(me.color)}"><span class="rk">${r.round}</span>${icon(modeOf(r.mode).icon)}<span>${esc(r.poi || pc || t('fin.somewhere'))}${r.poi && pc ? `, ${esc(pc)}` : ''} <span style="color:var(--mute)">· ${!m.guess ? esc(t('fin.noGuess')) : r.diff === 'easy' ? esc(t(m.ok ? 'fin.rightC' : 'fin.wrongC')) : fmtKm(m.d)}</span></span><span class="tot">${fmtN(m.pts)}</span></li>`; }).join('')}</ol>`;
   } else {
     const order = [st[1], st[0], st[2]];
     body = `<div class="podium">${order.map((r, i) => r ? `<div class="step p${[2, 1, 3][i]}" style="--c:${safeColor(playerById(r.id).color)}">${avatarHTML(playerById(r.id), [2, 1, 3][i] === 1 ? 'xl' : 'lg')}<b>${nameOf(r.id)}</b><span>${esc(t('fin.pts', { n: fmtN(r.total) }))}</span><div class="blk">${[2, 1, 3][i]}</div></div>` : '<div></div>').join('')}</div>
@@ -2822,7 +3169,8 @@ function clientFinal(msg) {
   const btns = Net.solo ? `<button class="go big" id="againBtn">${esc(t('fin.again'))}</button><button class="ghost big" id="toSetupBtn">${esc(t('fin.change'))}</button>`
     : Net.host ? `<button class="go big" id="toSetupBtn">${esc(t('game.backParty'))}</button><button class="ghost big" id="leaveFinalBtn">${esc(t('party.close'))}</button>`
     : `<button class="ghost big" id="leaveFinalBtn">${esc(t('party.leave'))}</button>`;
-  $('finalCard').innerHTML = `<h1>${title}</h1><p class="sub">${esc(modeOf(msg.mode).name)}&ensp;·&ensp;${esc(diffOf(msg.diff).name)}&ensp;·&ensp;${esc(mapName(msg.map))}&ensp;·&ensp;${esc(t('fin.rounds', { n: msg.rounds }))}</p>${body}<div class="finalBtns">${btns}</div>${!Net.host ? `<p class="note" style="text-align:center">${esc(t('fin.hostCan'))}</p>` : ''}`;
+  const sub = msg.mode === 'flags' ? [modeOf('flags').name, fdiffOf(msg.fdiff).name] : [modeOf(msg.mode).name, diffOf(msg.diff).name, mapName(msg.map)];
+  $('finalCard').innerHTML = `<h1>${title}</h1><p class="sub">${[...sub, t('fin.rounds', { n: msg.rounds })].map(esc).join('&ensp;·&ensp;')}</p>${body}<div class="finalBtns">${btns}</div>${!Net.host ? `<p class="note" style="text-align:center">${esc(t('fin.hostCan'))}</p>` : ''}`;
   if ($('againBtn')) $('againBtn').onclick = () => { hostToParty(); hostStart(); };
   if ($('toSetupBtn')) $('toSetupBtn').onclick = hostToParty;
   if ($('leaveFinalBtn')) $('leaveFinalBtn').onclick = leaveParty;
